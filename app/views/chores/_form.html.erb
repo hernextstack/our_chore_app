@@ -1,0 +1,82 @@
+<%# locals: (chore:, submit_label:, from_library: false) %>
+<%= form_with model: chore, class: "form-card chore-form" do |f| %>
+  <% if chore.errors.any? %>
+    <div class="form-errors" role="alert">
+      <p>Please fix this:</p>
+      <ul>
+        <% chore.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if from_library %>
+    <p class="form-note">
+      <span class="badge badge--source">Library</span>
+      This starts as a copy of a library chore. Saving adds it as your own
+      <strong>Personal</strong> chore. The library chore stays as it is.
+    </p>
+    <%= hidden_field_tag :from_library, "1" %>
+  <% elsif chore.persisted? && chore.library? %>
+    <p class="form-note">
+      <span class="badge badge--source">Library</span>
+      Changing the name, list, schedule or category makes this your own
+      <strong>Personal</strong> chore (its history stays with it). The chore library won't change.
+      Changing only the day keeps it a Library chore.
+    </p>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Chore", class: "field-label" %>
+    <%= f.text_field :name, class: "input", required: true, maxlength: 60, autocomplete: "off",
+          placeholder: "e.g. Feed the fish", autofocus: chore.new_record? && chore.name.blank? %>
+  </div>
+
+  <fieldset class="field">
+    <legend class="field-label">List</legend>
+    <div class="choices">
+      <% Chore::LISTS.each do |value, label| %>
+        <label class="choice">
+          <%= f.radio_button :role, value %>
+          <span class="choice-body"><strong><%= label %></strong></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend class="field-label">Schedule</legend>
+    <div class="choices choices--three">
+      <% Chore::FREQUENCIES.each_key do |value| %>
+        <label class="choice">
+          <%= f.radio_button :frequency, value %>
+          <span class="choice-body"><strong><%= value.capitalize %></strong></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%# Only shown when Weekly is picked (see chores.css) %>
+  <div class="field field--weekday">
+    <%= f.label :weekday, "Day (weekly chores)", class: "field-label" %>
+    <%= f.select :weekday, [["Any day", ""]] + Chore::WEEKDAYS.map { |number, name| [name, number] },
+          {}, class: "day-select" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :category, class: "field-label" %>
+    <%= f.text_field :category, class: "input", maxlength: 40, autocomplete: "off",
+          list: "chore-categories", placeholder: "Optional, e.g. Kitchen" %>
+    <datalist id="chore-categories">
+      <% ChoreCatalog.rows.map { _1[:category] }.uniq.sort.each do |category| %>
+        <option value="<%= category %>">
+      <% end %>
+    </datalist>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit submit_label, class: "btn-primary" %>
+    <%= link_to "Cancel", all_chores_path, class: "btn-reset" %>
+  </div>
+<% end %>

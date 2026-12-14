@@ -3,9 +3,63 @@ class ChoresController < ApplicationController
   before_action -> { redirect_to welcome_path unless User.active.exists? }, only: :index
   # Family is set up but no chores yet? A parent finishes setup by picking chores.
   before_action -> { redirect_to welcome_chores_path if current_user&.parent? && !Chore.exists? }, only: :index
+  # Adding, editing and deleting chores is for parents.
+  before_action :require_parent, only: [:new, :create, :edit, :update, :destroy]
+  before_action :set_chore, only: [:edit, :update, :destroy]
 
   def index
     load_board
+  end
+
+  # A new personal chore. With ?from_name=&from_role=&from_frequency= it starts
+  # as a copy of that library chore ("Edit a copy" on the Library page).
+  def new
+    template = ChoreCatalog.rows.find do |row|
+      row[:name] == params[:from_name] && row[:role] == params[:from_role] && row[:frequency] == params[:from_frequency]
+    end
+    @from_library = template.present?
+    @chore = Chore.new(
+      name: template&.dig(:name), role: template&.dig(:role) || "child",
+      frequency: template&.dig(:frequency) || "daily", category: template&.dig(:category)
+    )
+  end
+
+  def create
+    @chore = Chore.new(chore_params.merge(source: "personal"))
+    @chore.display_order = next_display_order(@chore)
+    if @chore.save
+      redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was added to the #{Chore::LISTS[@chore.role]}.", status: :see_other
+    else
+      @from_library = params[:from_library] == "1"
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+    @history_count = @chore.completions.count
+  end
+
+  # Editing a library chore's name, list, schedule or category makes it the
+  # family's own personal chore. The library itself never changes.
+  def update
+    @chore.assign_attributes(chore_params)
+    became_personal = @chore.library? && (@chore.changed & Chore::DEFINING_FIELDS).any?
+    @chore.source = "personal" if became_personal
+    @chore.display_order = next_display_order(@chore) if @chore.role_changed? || @chore.frequency_changed?
+
+    if @chore.save
+      note = became_personal ? " It's now one of your personal chores." : ""
+      redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was saved.#{note}", status: :see_other
+    else
+      @history_count = @chore.completions.count
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  # Deletes the chore and its history (the page asks first).
+  def destroy
+    @chore.destroy!
+    redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was deleted.", status: :see_other
   end
 
   # "All chores": every chore, and everyone who has ever completed it.
@@ -18,7 +72,7 @@ class ChoresController < ApplicationController
   # Each chore button says what it wants: done=true (check it off) or
   # done=false (undo). That way a tap on an out-of-date screen can't undo
   # someone else's finished chore by accident.
-  def update
+  def toggle
     chore = Chore.find(params[:id])
 
     if current_user
@@ -53,10 +107,28 @@ class ChoresController < ApplicationController
 
   private
 
+  def require_parent
+    return if current_user&.parent?
+    redirect_to all_chores_path, alert: "Only parents can add or change chores."
+  end
+
+  def set_chore
+    @chore = Chore.find(params[:id])
+  end
+
+  def chore_params
+    params.require(:chore).permit(:name, :role, :frequency, :weekday, :category)
+  end
+
+  # New and moved chores go to the end of their list.
+  def next_display_order(chore)
+    (Chore.where(role: chore.role, frequency: chore.frequency).where.not(id: chore.id).maximum(:display_order) || 0) + 1
+  end
+
   def refresh_board
     load_board
     respond_to do |format|
-      format.turbo_stream { render :update }
+      format.turbo_stream { render :board }
       format.html { redirect_to root_path }
     end
   end

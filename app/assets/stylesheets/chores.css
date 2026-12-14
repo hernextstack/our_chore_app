@@ -1664,3 +1664,49 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 .btn-remove-chore:hover { color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--card)); }
 .btn-remove-chore:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .library-filters .library-field .day-select { max-width: 100%; }
+
+/* ---------- Chore form (new / edit) ---------- */
+
+.choices--three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+.chore-form .choice { align-items: center; }
+.chore-form .choice input { margin: 0; }
+.field--weekday { display: none; }
+.chore-form:has(input[name="chore[frequency]"][value="weekly"]:checked) .field--weekday { display: block; }
+.field--weekday .day-select { min-height: 46px; padding-left: 16px; }
+
+.form-note {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: .92rem;
+}
+.form-note strong { color: var(--ink); }
+.badge--source { background: var(--ink); color: var(--card); margin-right: 4px; }
+
+/* Chore type labels and small edit buttons */
+.badge--library { background: var(--ink); color: var(--card); }
+.badge--personal { background: color-mix(in srgb, var(--brand) 14%, var(--card)); color: var(--brand); }
+.icon-btn--sm { width: 32px; height: 32px; }
+.icon-btn--sm .icon { width: 16px; height: 16px; }
+.all-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.page-head--actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+
+/* Library: round "+" (add) button */
+.icon-btn--add { border-color: var(--brand); color: var(--brand); }
+.icon-btn--add:hover { background: var(--brand); border-color: var(--brand); color: var(--card); }
+.icon-btn--add .icon { stroke-width: 2.6; }
+
+/* Library: round check mark for chores already in your chores */
+.added-check {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--done) 18%, var(--card));
+  color: var(--done);
+  font-weight: 800;
+  font-size: .95rem;
+}

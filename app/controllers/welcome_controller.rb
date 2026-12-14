@@ -61,6 +61,7 @@ class WelcomeController < ApplicationController
             chore.display_order = i + 1
             chore.weekday = weekday
             chore.category = category
+            chore.source = category ? "library" : "personal" # "Add your own" chores have no category
           end
         end
       end

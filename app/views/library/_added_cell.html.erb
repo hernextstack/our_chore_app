@@ -4,25 +4,44 @@
   view = { role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir }.compact
   chore = { chore_name: row[:name], chore_role: row[:role], chore_frequency: row[:frequency] }
   list_name = Chore::LISTS[row[:role]]
+  parent = current_user&.parent?
 %>
+<%# Buttons in order: add (or ✓) · edit a copy · remove %>
 <td id="<%= library_cell_id(row) %>">
   <div class="added-cell">
+    <%# 1. Add, or a check mark if it's already in your chores %>
     <% if row[:added] %>
-      <span class="added-badge"><span aria-hidden="true">&#10003;</span> Added</span>
-      <% if current_user&.parent? %>
+      <span class="added-check" title="In your chores">
+        <span aria-hidden="true">&#10003;</span><span class="visually-hidden">Added</span>
+      </span>
+    <% elsif parent %>
+      <%= button_to library_add_path, method: :post, class: "icon-btn icon-btn--sm icon-btn--add",
+            params: chore.merge(view), title: "Add to your chores",
+            aria: { label: "Add #{row[:name]} to the #{list_name}" } do %>
+        <%= icon(:plus) %>
+      <% end %>
+    <% else %>
+      <span class="not-added">Not yet</span>
+    <% end %>
+
+    <% if parent %>
+      <%# 2. Edit a copy %>
+      <%= link_to icon(:edit), new_chore_path(from_name: row[:name], from_role: row[:role], from_frequency: row[:frequency]),
+            class: "icon-btn icon-btn--sm", title: "Edit a copy",
+            aria: { label: "Edit a copy of #{row[:name]} as your own chore" }, data: { turbo_frame: "_top" } %>
+
+      <%# 3. Remove (only for chores already in your chores) %>
+      <% if row[:added] %>
         <%
           warning = "Remove “#{row[:name]}” from the #{list_name}?"
           warning += " It's been done #{pluralize(row[:times_done], "time")}; that history will be erased too." if row[:times_done].positive?
         %>
-        <%= button_to "Remove", library_remove_path, method: :post, class: "btn-remove-chore",
+        <%= button_to library_remove_path, method: :post, class: "icon-btn icon-btn--sm icon-btn--danger",
               params: chore.merge(view), form: { data: { turbo_confirm: warning } },
-              aria: { label: "Remove #{row[:name]} from the #{list_name}" } %>
+              title: "Remove from your chores", aria: { label: "Remove #{row[:name]} from the #{list_name}" } do %>
+          <%= icon(:trash) %>
+        <% end %>
       <% end %>
-    <% elsif current_user&.parent? %>
-      <%= button_to "+ Add", library_add_path, method: :post, class: "btn-add-chore",
-            params: chore.merge(view), aria: { label: "Add #{row[:name]} to the #{list_name}" } %>
-    <% else %>
-      <span class="not-added">Not yet</span>
     <% end %>
   </div>
 </td>

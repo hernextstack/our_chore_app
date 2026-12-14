@@ -16,9 +16,10 @@ class LibraryController < ApplicationController
   # "+ Add": put one library chore on the family's chore board (parents only).
   def add
     row = library_row
-    if current_user&.parent? && row && family_chores(row).none?
+    if current_user&.parent? && row && family_chores(row).none? && !name_taken?(row)
       Chore.create!(
         name: row[:name], role: row[:role], frequency: row[:frequency], category: row[:category],
+        source: "library",
         display_order: (Chore.where(role: row[:role], frequency: row[:frequency]).maximum(:display_order) || 0) + 1
       )
     end
@@ -42,10 +43,17 @@ class LibraryController < ApplicationController
     end
   end
 
-  # The family's chores matching a library row (same list and schedule;
-  # capital letters don't matter).
+  # The family's library chores matching a library row (same list and
+  # schedule; capital letters don't matter). Personal chores are never
+  # touched from the Library page.
   def family_chores(row)
-    Chore.where(role: row[:role], frequency: row[:frequency]).where("lower(name) = ?", row[:name].downcase)
+    Chore.where(source: "library", role: row[:role], frequency: row[:frequency])
+         .where("lower(name) = ?", row[:name].downcase)
+  end
+
+  # A personal chore with the same name already on that list and schedule.
+  def name_taken?(row)
+    Chore.where(role: row[:role], frequency: row[:frequency]).where("lower(name) = ?", row[:name].downcase).exists?
   end
 
   # Update just that row and the count line (or, without JavaScript, go back
@@ -70,11 +78,11 @@ class LibraryController < ApplicationController
     @sort = params[:sort].presence_in(SORTS) || "name"
     @dir = params[:dir] == "desc" ? "desc" : "asc"
 
-    # The family's chores, keyed like library rows, with how many times each
-    # has been done (shown when removing).
+    # The family's library chores, keyed like library rows, with how many
+    # times each has been done (shown when removing).
     times_done_by_id = Chore.left_joins(:completions).group(:id).count("chore_completions.id")
     yours = {} # [name, list, schedule] => times done
-    Chore.find_each do |chore|
+    Chore.where(source: "library").find_each do |chore|
       key = [chore.name.to_s.squish.downcase, chore.role, chore.frequency]
       yours[key] = yours.fetch(key, 0) + times_done_by_id[chore.id].to_i
     end

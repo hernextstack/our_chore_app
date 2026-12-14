@@ -30,7 +30,8 @@ Chore apps often cost $5–10 a month. This one is free, and the code is yours t
 **History and dashboard**
 - Every completed chore is saved: who did it, and when
 - **All chores** lists every chore and everyone who has done it
-- The **Chore library** shows every chore that comes with the app, by category, list and schedule. Sort it, or filter by Parent or Kid list
+- The **Chore library** shows every chore that comes with the app. Filter by list, schedule and category, and add or remove chores with one tap
+- Parents can **add, edit and delete chores**. Each chore is either **Library** (straight from the library) or **Personal** (your own). Editing a library chore makes it your own
 - The **Dashboard** graphs chores per month, the most-done chores, and who's doing the most
 
 ![The dashboard](docs/screenshots/dashboard.png)

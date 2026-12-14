@@ -12,6 +12,16 @@ class Chore < ApplicationRecord
     "child"  => "Kid list"
   }.freeze
 
+  # Where a chore came from. Editing a library chore makes it personal.
+  SOURCES = {
+    "library"  => "Library",   # from the chore library, unchanged
+    "personal" => "Personal"   # the family's own (typed in, or edited)
+  }.freeze
+
+  # Changing any of these on a library chore turns it into a personal one.
+  # (Changing only a weekly chore's day doesn't.)
+  DEFINING_FIELDS = %w[name role frequency category].freeze
+
   # Days a weekly chore can be due on: 0 = Sunday ... 6 = Saturday.
   # A weekly chore with no day can be done any day that week.
   WEEKDAYS = Date::DAYNAMES.each_with_index.to_h { |name, i| [i, name] }.freeze
@@ -23,7 +33,12 @@ class Chore < ApplicationRecord
   # The completion that counts right now, i.e. the chore shows as done.
   belongs_to :current_completion, class_name: "ChoreCompletion", optional: true
 
-  validates :name, presence: true
+  before_validation { self.name = name.to_s.squish }
+  before_validation { self.category = category.to_s.squish.presence }
+
+  validates :name, presence: true, length: { maximum: 60 }
+  validates :source, inclusion: { in: SOURCES.keys }
+  validate :name_unique_in_list
   validates :frequency, inclusion: { in: FREQUENCIES.keys }
   validates :role, inclusion: { in: LISTS.keys }
   validates :weekday, inclusion: { in: WEEKDAYS.keys }, allow_nil: true
@@ -37,6 +52,14 @@ class Chore < ApplicationRecord
   # "Start fresh": uncheck the board but keep every completion in the history.
   def self.reset!(frequency)
     where(frequency: frequency).update_all(current_completion_id: nil)
+  end
+
+  def library?
+    source == "library"
+  end
+
+  def source_label
+    SOURCES[source]
   end
 
   def done?
@@ -61,6 +84,14 @@ class Chore < ApplicationRecord
       next if done?
       update!(current_completion: completions.create!(user: user, completed_at: Time.current))
     end
+  end
+
+  # One "Make bed" per list and schedule (capital letters don't matter).
+  def name_unique_in_list
+    return if name.blank?
+    clash = Chore.unscoped.where(role: role, frequency: frequency)
+                 .where("lower(name) = ?", name.downcase).where.not(id: id)
+    errors.add(:name, "is already on the #{LISTS[role]} for that schedule") if clash.exists?
   end
 
   # Undo a mistake: un-check it and remove that one entry from the history.
