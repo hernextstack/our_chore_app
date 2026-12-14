@@ -1,0 +1,101 @@
+<header class="page-head">
+  <h1>Chore library</h1>
+  <p class="lede">
+    Every chore that comes with the app, and which list it's for.
+    <% if current_user&.parent? %>Tap <strong>+ Add</strong> to put one on your chore board, or <strong>Remove</strong> to take it off.<% end %>
+  </p>
+</header>
+
+<%= form_with url: library_path, method: :get, class: "library-filters", role: "search",
+      data: { turbo_action: "advance" } do %>
+  <input type="hidden" name="sort" value="<%= @sort %>">
+  <input type="hidden" name="dir" value="<%= @dir %>">
+
+  <div class="library-field">
+    <label for="library-role">List</label>
+    <select id="library-role" name="role" class="day-select" onchange="this.form.requestSubmit()">
+      <option value="">All lists</option>
+      <% Chore::LISTS.each do |key, label| %>
+        <option value="<%= key %>" <%= "selected" if @role == key %>><%= label.sub(" list", "") %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div class="library-field">
+    <label for="library-frequency">Schedule</label>
+    <select id="library-frequency" name="frequency" class="day-select" onchange="this.form.requestSubmit()">
+      <option value="">All schedules</option>
+      <% Chore::FREQUENCIES.each_key do |key| %>
+        <option value="<%= key %>" <%= "selected" if @frequency == key %>><%= key.capitalize %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div class="library-field">
+    <label for="library-category">Category</label>
+    <select id="library-category" name="category" class="day-select" onchange="this.form.requestSubmit()">
+      <option value="">All categories</option>
+      <% @categories.each do |category| %>
+        <option value="<%= category %>" <%= "selected" if @category == category %>><%= category %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div class="library-field library-field--grow">
+    <label for="library-q">Search</label>
+    <input id="library-q" type="search" name="q" value="<%= @query %>" class="input"
+           placeholder="e.g. dishes, room, pets" autocomplete="off">
+  </div>
+
+  <button type="submit" class="btn-primary">Search</button>
+  <% if @role || @frequency || @category || @query.present? %>
+    <%= link_to "Clear", library_path(sort: @sort, dir: @dir), class: "btn-reset" %>
+  <% end %>
+<% end %>
+
+<%= render "count" %>
+
+<% if @rows.empty? %>
+  <p class="empty">No chores match. Try a different word, or fewer filters.</p>
+<% else %>
+  <%
+    sort_header = lambda do |key, label|
+      active = @sort == key
+      next_dir = active && @dir == "asc" ? "desc" : "asc"
+      arrow = active ? (@dir == "asc" ? "↑" : "↓") : "↕"
+      link_to library_path(role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: key, dir: next_dir),
+              class: "sort-link#{" is-active" if active}",
+              aria: { label: "Sort by #{label.downcase}#{", #{next_dir == "asc" ? "A to Z" : "Z to A"}" if key == "name"}" } do
+        safe_join([label, tag.span(arrow, class: "sort-arrow", "aria-hidden": "true")])
+      end
+    end
+    aria_sort = ->(key) { @sort == key ? (@dir == "asc" ? "ascending" : "descending") : nil }
+  %>
+  <div class="library-table-wrap">
+    <table class="library-table">
+      <thead>
+        <tr>
+          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("name") }) %>><%= sort_header.call("name", "Chore") %></th>
+          <th scope="col">Category</th>
+          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("role") }) %>><%= sort_header.call("role", "List") %></th>
+          <th scope="col">Schedule</th>
+          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("added") }) %>><%= sort_header.call("added", "In your chores") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @rows.each do |row| %>
+          <tr>
+            <th scope="row">
+              <%= row[:name] %>
+              <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
+            </th>
+            <td><%= row[:category] %></td>
+            <td><span class="badge tone--<%= list_color(row[:role]) %>"><%= row[:role] == "parent" ? "Parent" : "Kid" %></span></td>
+            <td><%= row[:frequency].capitalize %></td>
+            <%= render "added_cell", row: row %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

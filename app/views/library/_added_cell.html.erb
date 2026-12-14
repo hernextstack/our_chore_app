@@ -1,0 +1,28 @@
+<%# locals: (row:) %>
+<%
+  # The page's current filters, so adding/removing keeps the same view.
+  view = { role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir }.compact
+  chore = { chore_name: row[:name], chore_role: row[:role], chore_frequency: row[:frequency] }
+  list_name = Chore::LISTS[row[:role]]
+%>
+<td id="<%= library_cell_id(row) %>">
+  <div class="added-cell">
+    <% if row[:added] %>
+      <span class="added-badge"><span aria-hidden="true">&#10003;</span> Added</span>
+      <% if current_user&.parent? %>
+        <%
+          warning = "Remove “#{row[:name]}” from the #{list_name}?"
+          warning += " It's been done #{pluralize(row[:times_done], "time")}; that history will be erased too." if row[:times_done].positive?
+        %>
+        <%= button_to "Remove", library_remove_path, method: :post, class: "btn-remove-chore",
+              params: chore.merge(view), form: { data: { turbo_confirm: warning } },
+              aria: { label: "Remove #{row[:name]} from the #{list_name}" } %>
+      <% end %>
+    <% elsif current_user&.parent? %>
+      <%= button_to "+ Add", library_add_path, method: :post, class: "btn-add-chore",
+            params: chore.merge(view), aria: { label: "Add #{row[:name]} to the #{list_name}" } %>
+    <% else %>
+      <span class="not-added">Not yet</span>
+    <% end %>
+  </div>
+</td>

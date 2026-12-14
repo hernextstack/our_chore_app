@@ -1,0 +1,8 @@
+<p class="library-count" id="library-count" aria-live="polite">
+  Showing <strong><%= @rows.size %></strong> of <%= @total %> chores
+  <% if @role %>on the <strong><%= Chore::LISTS[@role] %></strong><% end %>
+  <% if @frequency %>&middot; <strong><%= @frequency.capitalize %></strong><% end %>
+  <% if @category %>&middot; <strong><%= @category %></strong><% end %>
+  <% if @query.present? %>matching <strong>&ldquo;<%= @query %>&rdquo;</strong><% end %>
+  &middot; <strong><%= @rows.count { _1[:added] } %></strong> already in your chores
+</p>

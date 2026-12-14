@@ -1,0 +1,2 @@
+<%= turbo_stream.replace library_cell_id(@row), partial: "library/added_cell", locals: { row: @row } %>
+<%= turbo_stream.replace "library-count", partial: "library/count" %>

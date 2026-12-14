@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   end
 
   get "dashboard", to: "dashboard#show", as: :dashboard
+  get "library", to: "library#index", as: :library
+  post "library/add", to: "library#add", as: :library_add
+  post "library/remove", to: "library#remove", as: :library_remove
 
   # The "Family" page lives at /family
   resources :users, path: "family", only: [:index, :new, :create, :edit, :update, :destroy] do

@@ -1,0 +1,113 @@
+# The Chore library: every chore that comes with the app (from
+# config/chore_catalog.yml).
+#   - Filter by list, schedule and category; search by name
+#   - Sort by chore, list, or whether it's already in your chores
+#   - Parents can add a library chore to the family's chores, or remove it
+#
+#   /library?role=child&frequency=weekly&category=Bathroom&q=clean&sort=name&dir=asc
+class LibraryController < ApplicationController
+  SORTS = %w[name role added].freeze
+  VIEW_PARAMS = %i[role frequency category q sort dir].freeze
+
+  def index
+    load_rows
+  end
+
+  # "+ Add": put one library chore on the family's chore board (parents only).
+  def add
+    row = library_row
+    if current_user&.parent? && row && family_chores(row).none?
+      Chore.create!(
+        name: row[:name], role: row[:role], frequency: row[:frequency], category: row[:category],
+        display_order: (Chore.where(role: row[:role], frequency: row[:frequency]).maximum(:display_order) || 0) + 1
+      )
+    end
+    respond_with_row(row)
+  end
+
+  # "Remove": take a library chore off the family's chore board (parents only).
+  # Its history goes with it; the page asks first.
+  def remove
+    row = library_row
+    family_chores(row).destroy_all if current_user&.parent? && row
+    respond_with_row(row)
+  end
+
+  private
+
+  # The library chore named in the request (chore_name / chore_role / chore_frequency).
+  def library_row
+    ChoreCatalog.rows.find do |r|
+      r[:name] == params[:chore_name] && r[:role] == params[:chore_role] && r[:frequency] == params[:chore_frequency]
+    end
+  end
+
+  # The family's chores matching a library row (same list and schedule;
+  # capital letters don't matter).
+  def family_chores(row)
+    Chore.where(role: row[:role], frequency: row[:frequency]).where("lower(name) = ?", row[:name].downcase)
+  end
+
+  # Update just that row and the count line (or, without JavaScript, go back
+  # to the same view of the library).
+  def respond_with_row(row)
+    load_rows
+    @row = @all_rows.find { |r| r.values_at(:name, :role, :frequency) == row&.values_at(:name, :role, :frequency) }
+    respond_to do |format|
+      format.turbo_stream { @row ? render(:update_row) : head(:no_content) }
+      format.html { redirect_to library_path(params.permit(*VIEW_PARAMS)), status: :see_other }
+    end
+  end
+
+  # Builds @rows (filtered and sorted), @categories and the counts from the
+  # page's filters.
+  def load_rows
+    @categories = ChoreCatalog.rows.map { _1[:category] }.uniq.sort_by(&:downcase)
+    @role = params[:role].presence_in(Chore::LISTS.keys)
+    @frequency = params[:frequency].presence_in(Chore::FREQUENCIES.keys)
+    @category = params[:category].presence_in(@categories)
+    @query = params[:q].to_s.squish.first(60)
+    @sort = params[:sort].presence_in(SORTS) || "name"
+    @dir = params[:dir] == "desc" ? "desc" : "asc"
+
+    # The family's chores, keyed like library rows, with how many times each
+    # has been done (shown when removing).
+    times_done_by_id = Chore.left_joins(:completions).group(:id).count("chore_completions.id")
+    yours = {} # [name, list, schedule] => times done
+    Chore.find_each do |chore|
+      key = [chore.name.to_s.squish.downcase, chore.role, chore.frequency]
+      yours[key] = yours.fetch(key, 0) + times_done_by_id[chore.id].to_i
+    end
+    @all_rows = ChoreCatalog.rows.map do |row|
+      key = [row[:name].downcase, row[:role], row[:frequency]]
+      row.merge(added: yours.key?(key), times_done: yours.fetch(key, 0))
+    end
+    @total = @all_rows.size
+
+    rows = @all_rows
+    rows = rows.select { |row| row[:role] == @role } if @role
+    rows = rows.select { |row| row[:frequency] == @frequency } if @frequency
+    rows = rows.select { |row| row[:category] == @category } if @category
+    rows = rows.select { |row| row[:name].downcase.include?(@query.downcase) } if @query.present?
+
+    # Lists sort Parent then Kid (not alphabetically). Ties fall back to the
+    # chore name, then schedule order.
+    frequency_order = Chore::FREQUENCIES.keys
+    role_order = Chore::LISTS.keys
+    primary = lambda do |row|
+      case @sort
+      when "role" then role_order.index(row[:role])
+      when "added" then row[:added] ? 0 : 1 # already in your chores first
+      else row[:name].downcase
+      end
+    end
+    tiebreak = ->(row) { [row[:name].downcase, frequency_order.index(row[:frequency]), role_order.index(row[:role])] }
+
+    # Only the chosen column flips for "desc"; ties stay A-Z.
+    @rows = rows.sort do |a, b|
+      order = primary.call(a) <=> primary.call(b)
+      order = -order if @dir == "desc"
+      order.zero? ? tiebreak.call(a) <=> tiebreak.call(b) : order
+    end
+  end
+end

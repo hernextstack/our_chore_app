@@ -25,4 +25,21 @@ class ChoreCatalog
       end
     end
   end
+
+  # Every chore in the library as a flat list, one row per list it's on
+  # (so "Make bed" appears once for parents and once for kids). Used by the
+  # Library page.
+  #   [{ name: "Make bed", category: "Bedroom", role: "parent", frequency: "daily", popular: true }, ...]
+  def self.rows
+    sections.flat_map do |frequency, lists|
+      lists.flat_map do |role, groups|
+        groups.flat_map do |group|
+          group[:items].map do |item|
+            { name: item[:name], category: group[:category], role: role,
+              frequency: frequency, popular: item[:checked] }
+          end
+        end
+      end
+    end
+  end
 end
