@@ -6,6 +6,9 @@
     <title>Our Chores</title>
     <link rel="icon" href="/icon.svg?v=1" type="image/svg+xml">
     <meta name="theme-color" content="<%= { "light" => "#FBF6EF", "dark" => "#1C1816", "girly" => "#FFF1F6" }.fetch(current_theme, "#FFF1F6") %>">
+    <%# Don't pre-load links on hover: some links change a setting (★ Favorites,
+        Bars/Pie, tabs), so only a real click should count. %>
+    <meta name="turbo-prefetch" content="false">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 

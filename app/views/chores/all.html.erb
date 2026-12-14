@@ -8,11 +8,11 @@
   <% end %>
 </header>
 
-<% if @chores_by_frequency.empty? %>
+<% if @chores_by_frequency.empty? && !@fav_only %>
   <p class="empty">No chores yet.</p>
 <% end %>
 
-<% if @chores_by_frequency.any? %>
+<% if @chores_by_frequency.any? || @fav_only %>
   <nav class="sort-bar" aria-label="Sort chores">
     <span class="sort-bar-label">Sort</span>
     <% ChoresController::ALL_SORTS.each do |key, label| %>
@@ -20,10 +20,15 @@
             class: "sort-chip#{" is-current" if @sort == key}",
             aria: { current: (@sort == key ? "true" : nil) } %>
     <% end %>
+    <%= render "shared/favorites_toggle", on: @fav_only, path: all_chores_path(sort: (@sort == "board" ? nil : @sort)) %>
     <span class="sort-bar-legend" aria-hidden="true">
       <%= icon(:library) %> Library <%= icon(:person) %> Personal
     </span>
   </nav>
+<% end %>
+
+<% if @fav_only && @chores_by_frequency.empty? %>
+  <p class="empty">No favorites yet. Tap &#9734; next to a chore to add one.</p>
 <% end %>
 
 <% Chore::FREQUENCIES.each_key do |frequency| %>
@@ -40,6 +45,7 @@
           <div class="all-top">
             <h3 class="all-name">
               <span class="all-name-text"><%= chore_type_icon(chore) %><%= chore.name.upcase_first %></span>
+              <%= star_button(chore) %>
               <% if current_user&.parent? %>
                 <%= link_to icon(:edit), edit_chore_path(chore, return_to: request.fullpath), class: "icon-btn icon-btn--sm", data: { turbo_frame: "modal" },
                       aria: { label: "Edit #{chore.name}" }, title: "Edit" %>

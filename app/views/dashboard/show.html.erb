@@ -1,22 +1,72 @@
-<header class="page-head">
-  <h1>Dashboard</h1>
-  <p class="lede">How your family's chores add up. Hover or tap a bar for details.</p>
+<header class="page-head page-head--actions">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="lede">How your family's chores add up. Hover or tap a <%= @chart == "pie" ? "slice" : "bar" %> for details.</p>
+  </div>
+  <nav class="sort-bar chart-style" aria-label="Chart style">
+    <span class="sort-bar-label">Chart style</span>
+    <% DashboardController::CHART_STYLES.each do |key, label| %>
+      <%= link_to label, dashboard_path(chart: key), class: "sort-chip#{" is-current" if @chart == key}",
+            aria: { current: (@chart == key ? "true" : nil) } %>
+    <% end %>
+    <%= render "shared/favorites_toggle", on: @fav_only, path: dashboard_path %>
+  </nav>
 </header>
 
+<%= form_with url: dashboard_path, method: :get, class: "time-filter", data: { turbo_action: "advance" } do %>
+  <div class="library-field">
+    <label for="dash-range">Time range</label>
+    <select id="dash-range" name="range" class="day-select" onchange="if (this.value !== 'custom') this.form.requestSubmit()">
+      <% DashboardController::TIME_RANGES.each do |key, label| %>
+        <option value="<%= key %>" <%= "selected" if @range == key %>><%= label %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="time-custom">
+    <div class="library-field">
+      <label for="dash-from">From</label>
+      <input type="date" id="dash-from" name="from" class="input" value="<%= @from if @range == "custom" %>" max="<%= Date.current %>">
+    </div>
+    <div class="library-field">
+      <label for="dash-to">To</label>
+      <input type="date" id="dash-to" name="to" class="input" value="<%= @to if @range == "custom" %>" max="<%= Date.current %>">
+    </div>
+    <button type="submit" class="btn-primary">Apply</button>
+  </div>
+<% end %>
+
+<% if @fav_only %>
+  <p class="fav-note">Counting only <strong><%= current_user.name %>'s</strong> &#9733; favorite chores.</p>
+<% end %>
+
 <% if @total.zero? %>
-  <p class="empty">No chores have been checked off yet. Once people start, the graphs will show up here.</p>
+  <p class="empty">
+    <% if @fav_only %>
+      None of <%= current_user.name %>'s favorite chores were checked off <%= @from ? "in this time range" : "yet" %><%= favorite_ids.empty? ? " (star some with \u2606 first)" : "" %>.
+    <% elsif @from %>
+      No chores were checked off in this time range (<%= range_description(@range, @from, @to) %>). Try a longer one.
+    <% else %>
+      No chores have been checked off yet. Once people start, the graphs will show up here.
+    <% end %>
+  </p>
 <% else %>
   <div class="dash">
 
-    <%# ---------- Chores per month ---------- %>
-    <% month_max = @by_month.map { _1[:total] }.max %>
-    <% axis_top, ticks = nice_ticks(month_max) %>
-    <% busiest = @by_month.max_by { [_1[:total], _1[:month]] } %>
-    <section class="chart-card chart-card--wide" aria-labelledby="chart-months">
-      <h2 id="chart-months">Chores done each month</h2>
+    <%# ---------- Chores over time (per day, month or year) ---------- %>
+    <% bucket_max = @buckets.map { _1[:total] }.max.to_i %>
+    <% axis_top, ticks = nice_ticks(bucket_max) %>
+    <% busiest = @buckets.max_by { [_1[:total], _1[:start]] } %>
+    <% n = @buckets.size %>
+    <% label_every = n <= 16 ? 1 : (n / 12.0).ceil %>
+    <section class="chart-card chart-card--wide" aria-labelledby="chart-time">
+      <h2 id="chart-time">Chores done each <%= @bucket_unit %></h2>
       <p class="chart-sub">
-        Last 12 months. Busiest: <strong><%= busiest[:month].strftime("%B %Y") %></strong>
-        with <%= pluralize(busiest[:total], "chore") %>.
+        <%= range_description(@range, @from, @to) %>.
+        <% if busiest && busiest[:total].positive? && n > 1 %>
+          Busiest: <strong><%= bucket_label(busiest[:start], @bucket_unit, long: true) %></strong>
+          with <%= pluralize(busiest[:total], "chore") %>.
+        <% end %>
+        <% if @chart == "pie" %>This stays as columns, because a pie can't show change over time.<% end %>
       </p>
 
       <div class="cols-chart">
@@ -28,26 +78,32 @@
           <% end %>
         </div>
 
-        <ol class="cols" aria-label="Chores done each month">
-          <% @by_month.each do |m| %>
-            <% is_busiest = m.equal?(busiest) && m[:total].positive? %>
-            <% height = (m[:total] * 100.0 / axis_top).round(2) %>
+        <ol class="cols" style="grid-template-columns: repeat(<%= n %>, minmax(0, 1fr))" aria-label="Chores done each <%= @bucket_unit %>">
+          <% @buckets.each_with_index do |b, i| %>
+            <% is_busiest = b.equal?(busiest) && b[:total].positive? && n > 1 %>
+            <% height = (b[:total] * 100.0 / axis_top).round(2) %>
             <li class="col<%= " is-busiest" if is_busiest %>" tabindex="0"
-                aria-label="<%= m[:month].strftime("%B %Y") %>: <%= pluralize(m[:total], "chore") %><%= ", the busiest month" if is_busiest %>">
+                aria-label="<%= bucket_label(b[:start], @bucket_unit, long: true) %>: <%= pluralize(b[:total], "chore") %><%= ", the busiest" if is_busiest %>">
               <div class="col-plot">
                 <% if is_busiest %>
-                  <span class="col-cap" style="bottom: <%= height %>%">Busiest &middot; <%= m[:total] %></span>
+                  <span class="col-cap" style="bottom: <%= height %>%">Busiest &middot; <%= b[:total] %></span>
                 <% end %>
                 <span class="col-fill" style="height: <%= height %>%"></span>
               </div>
               <span class="col-label">
-                <span class="m-long"><%= m[:month].strftime("%b") %></span><span class="m-short" aria-hidden="true"><%= m[:month].strftime("%b")[0] %></span><% if m[:month].month == 1 || m.equal?(@by_month.first) %><small><%= m[:month].year %></small><% end %>
+                <% if (i % label_every).zero? %>
+                  <% if @bucket_unit == "month" %>
+                    <span class="m-long"><%= bucket_label(b[:start], "month") %></span><span class="m-short" aria-hidden="true"><%= bucket_label(b[:start], "month")[0] %></span><% if b[:start].month == 1 || i.zero? %><small><%= b[:start].year %></small><% end %>
+                  <% else %>
+                    <%= bucket_label(b[:start], @bucket_unit) %><% if @bucket_unit == "day" && (b[:start].day == 1 || i.zero?) %><small><%= b[:start].strftime("%b") %></small><% end %>
+                  <% end %>
+                <% end %>
               </span>
 
               <span class="viz-tip" role="tooltip">
-                <strong><%= pluralize(m[:total], "chore") %></strong>
-                <span class="viz-tip-title"><%= m[:month].strftime("%B %Y") %></span>
-                <% m[:by_person].sort_by { |id, n| [-n, @people[id]&.position.to_i] }.each do |user_id, count| %>
+                <strong><%= pluralize(b[:total], "chore") %></strong>
+                <span class="viz-tip-title"><%= bucket_label(b[:start], @bucket_unit, long: true) %></span>
+                <% b[:by_person].sort_by { |id, count| [-count, @people[id]&.position.to_i] }.each do |user_id, count| %>
                   <% person = @people[user_id] %>
                   <span class="viz-tip-row">
                     <span class="viz-key tone--<%= person&.color || "coral" %>" aria-hidden="true"></span>
@@ -66,6 +122,24 @@
       <h2 id="chart-chores">Most-done chores</h2>
       <p class="chart-sub">Times each chore has been checked off, all time, by schedule.</p>
 
+      <% if @chart == "pie" %>
+        <div class="pie-groups">
+          <% @by_chore.each do |group| %>
+            <%# Same name on both lists (e.g. "Wipe baseboards")? Add which list. %>
+            <% repeated = group[:rows].map { |chore, _| chore.name.downcase }.tally.select { |_, n| n > 1 }.keys %>
+            <% slices = group[:rows].each_with_index.map do |(chore, count), i|
+                 name = chore.name.upcase_first
+                 name += " (#{chore.role == "parent" ? "Parent" : "Kid"})" if repeated.include?(chore.name.downcase)
+                 { label: name, value: count, color: "var(--cat-#{i + 1})" }
+               end %>
+            <% slices << { label: "Other", value: group[:other_total], color: "var(--viz-muted)" } if group[:other_total].positive? %>
+            <div class="pie-group">
+              <h3 class="chart-group"><%= group[:frequency].capitalize %></h3>
+              <%= pie_chart(slices, label: "Most-done #{group[:frequency]} chores") %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
       <% @by_chore.each do |group| %>
       <% chore_max = group[:rows].first&.last.to_i %>
       <h3 class="chart-group" id="chores-<%= group[:frequency] %>">
@@ -92,6 +166,7 @@
         <% end %>
       </ol>
       <% end %>
+      <% end %>
     </section>
 
     <%# ---------- Who does the most ---------- %>
@@ -100,6 +175,10 @@
       <h2 id="chart-people">Who's doing the most</h2>
       <p class="chart-sub">Chores each person has checked off, all time.</p>
 
+      <% if @chart == "pie" %>
+        <%= pie_chart(@by_person.map { |user, count| { label: user.name, value: count, color: "var(--c-#{user.color})" } },
+                      label: "Chores done by each person") %>
+      <% else %>
       <ol class="hbars" aria-label="Chores done by each person">
         <% @by_person.each do |user, count| %>
           <% favorite = @top_chore_for[user.id] %>
@@ -125,6 +204,7 @@
           </li>
         <% end %>
       </ol>
+      <% end %>
     </section>
 
   </div>

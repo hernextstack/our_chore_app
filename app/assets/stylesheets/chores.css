@@ -35,6 +35,8 @@
   --viz-accent: #C8553D;
   --viz-muted: #968A7F;
   --viz-grid: #EDE4D9;
+  /* Pie slices (checked for color-blind safety and contrast). */
+  --cat-1: #257de0;  --cat-2: #f47230;  --cat-3: #00b894;  --cat-4: #f2a600;  --cat-5: #ee7fac;
 
   --radius: 22px;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
@@ -62,6 +64,7 @@
   --viz-accent: #DC7A60;
   --viz-muted: #7E726A;
   --viz-grid: #3A322D;
+  --cat-1: #338ced;  --cat-2: #e76624;  --cat-3: #00a888;  --cat-4: #d28e05;  --cat-5: #e24d8b;
 
   color-scheme: dark;
 }
@@ -1887,3 +1890,84 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 .lib-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .lib-actions { display: flex; align-items: center; }
 .lib-actions .added-cell { flex-wrap: nowrap; }
+
+/* ---------- Favorite stars ---------- */
+
+.star-form { margin: 0; flex: none; }
+.star-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s, background .15s, transform .1s;
+}
+.star-btn:hover { color: var(--c-honey); background: color-mix(in srgb, var(--c-honey) 12%, var(--card)); }
+.star-btn:active { transform: scale(.9); }
+.star-btn.is-starred { color: var(--c-honey); }
+.star-btn:focus-visible { outline: 3px solid var(--c-honey); outline-offset: 2px; }
+
+/* Board: star sits beside each chore button */
+.chore-item { display: flex; align-items: center; gap: 4px; }
+.chore-item > form:first-child { flex: 1; min-width: 0; }
+/* All chores: name, then star and pencil on the right */
+.all-name-text { flex: 1; }
+
+/* ---------- Dashboard: pie charts ---------- */
+
+.chart-style { margin: 0; }
+.pie-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+.pie { width: min(180px, 100%); height: auto; flex: none; }
+.pie-slice { stroke: var(--card); stroke-width: 2; stroke-linejoin: round; transition: opacity .15s; outline: none; }
+.pie:hover .pie-slice, .pie:focus-within .pie-slice { opacity: .45; }
+.pie .pie-slice:hover, .pie .pie-slice:focus-visible { opacity: 1; }
+.pie-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1 1 180px; min-width: 0; }
+.pie-key li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: .92rem; }
+.pie-swatch { width: 12px; height: 12px; border-radius: 3px; }
+.pie-key-label { color: var(--ink); font-weight: 600; min-width: 0; }
+.pie-key-value { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pie-key-value strong { color: var(--ink); }
+.pie-groups { display: grid; gap: 4px; }
+.pie-group .chart-group { margin-top: 14px; }
+.pie-group:first-child .chart-group { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* "★ Favorites" filter button */
+.fav-chip { display: inline-flex; align-items: center; gap: 6px; }
+.fav-chip span { color: var(--c-honey); font-size: 1rem; line-height: 1; }
+.fav-chip.is-current span { color: #F2C14E; }
+.fav-chip.is-disabled { opacity: .55; cursor: not-allowed; }
+.fav-note { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
+.fav-note strong { color: var(--ink); }
+.board-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -8px 0 16px; }
+.board-filters .fav-note { margin: 0; }
+.lib-fav { color: var(--c-honey); font-size: 1rem; line-height: 1; }
+
+/* ---------- Dashboard: time range filter ---------- */
+
+.time-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: -8px 0 18px;
+  padding: 14px 18px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.time-filter .day-select { min-height: 46px; padding-left: 16px; }
+.time-custom { display: none; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.time-filter:has(option[value="custom"]:checked) .time-custom { display: flex; }
+.time-custom .input { min-height: 46px; width: auto; }
+.time-custom .btn-primary { min-height: 46px; }
+/* Columns: the grid size is set on the page (one column per day/month/year) */
+.cols { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.col-label small { display: block; }

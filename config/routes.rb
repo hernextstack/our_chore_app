@@ -3,6 +3,7 @@ Rails.application.routes.draw do
 
   resources :chores, only: [:index, :new, :create, :edit, :update, :destroy] do
     patch :toggle, on: :member  # tap a chore on the board: done / not done
+    post :favorite, on: :member # star / unstar a chore (for whoever is picked)
     patch :reset, on: :collection
     get :all, on: :collection # /chores/all: every chore and who has done it
     patch :day, on: :member   # set which day a weekly chore is due

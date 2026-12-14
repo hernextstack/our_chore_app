@@ -66,7 +66,15 @@
 <%= render "count" %>
 
 <% if @rows.empty? %>
-  <p class="empty">No chores match. Try a different word, or fewer filters.</p>
+  <% if @fav_only %>
+    <nav class="sort-bar" aria-label="Favorites filter">
+      <%= render "shared/favorites_toggle", on: @fav_only,
+            path: library_path(type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir) %>
+    </nav>
+  <% end %>
+  <p class="empty">
+    <%= @fav_only ? "No favorites match. Star chores (\u2606) on the chore board or All chores." : "No chores match. Try a different word, or fewer filters." %>
+  </p>
 <% else %>
   <%# Sort: tap a choice; tap the active one again to reverse it %>
   <nav class="sort-bar" aria-label="Sort chores">
@@ -80,6 +88,8 @@
         <%= label %><% if active %> <span aria-hidden="true"><%= @dir == "asc" ? "\u2191" : "\u2193" %></span><% end %>
       <% end %>
     <% end %>
+    <%= render "shared/favorites_toggle", on: @fav_only,
+          path: library_path(type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir) %>
   </nav>
 
   <ul class="lib-list" aria-label="Chores">
@@ -90,6 +100,7 @@
             <%= type_icon(row[:type]) %>
             <span><%= row[:name] %></span>
             <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
+            <% if row[:favorite] %><span class="lib-fav" title="<%= current_user.name %>'s favorite">&#9733;<span class="visually-hidden">(favorite)</span></span><% end %>
           </h3>
           <div class="lib-meta">
             <span class="badge tone--<%= list_color(row[:role]) %>"><%= Chore::LISTS[row[:role]] %></span>

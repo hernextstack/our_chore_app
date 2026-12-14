@@ -18,6 +18,10 @@ class User < ApplicationRecord
   has_many :chore_completions, dependent: :destroy
   has_many :completed_chores, through: :chore_completions, source: :chore
 
+  # Chores this person starred.
+  has_many :favorites, dependent: :delete_all
+  has_many :favorite_chores, through: :favorites, source: :chore
+
   # Optional parent PIN. bcrypt scrambles it into pin_digest; the digits are
   # never stored. `pin` / `pin_confirmation` are only set when choosing a new one.
   has_secure_password :pin, validations: false

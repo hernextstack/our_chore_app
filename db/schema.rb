@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_14_060000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_14_070000) do
   create_table "chore_completions", force: :cascade do |t|
     t.integer "chore_id", null: false
     t.integer "user_id", null: false
@@ -37,6 +37,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_060000) do
     t.index ["current_completion_id"], name: "index_chores_on_current_completion_id"
   end
 
+  create_table "favorites", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "chore_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chore_id"], name: "index_favorites_on_chore_id"
+    t.index ["user_id", "chore_id"], name: "index_favorites_on_user_id_and_chore_id", unique: true
+    t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "role", default: "child", null: false
@@ -55,4 +65,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_060000) do
   add_foreign_key "chore_completions", "chores", on_delete: :cascade
   add_foreign_key "chore_completions", "users", on_delete: :cascade
   add_foreign_key "chores", "chore_completions", column: "current_completion_id", on_delete: :nullify
+  add_foreign_key "favorites", "chores", on_delete: :cascade
+  add_foreign_key "favorites", "users", on_delete: :cascade
 end

@@ -12,6 +12,11 @@
     <% end %>
   </nav>
 
+  <div class="board-filters">
+    <%= render "shared/favorites_toggle", on: @fav_only, path: root_path(period: @period) %>
+    <% if @fav_only %><span class="fav-note">Showing only <strong><%= current_user.name %>'s</strong> favorites.</span><% end %>
+  </div>
+
   <% @board.slice(@period).each do |frequency, lists| %>
     <% section_chores = lists.values.flatten %>
 
@@ -19,7 +24,9 @@
       <h2 id="period-<%= frequency %>" class="visually-hidden"><%= Chore::FREQUENCIES[frequency] %></h2>
 
       <% if section_chores.empty? %>
-        <p class="empty">No <%= frequency %> chores yet.</p>
+        <p class="empty">
+          <% if @fav_only %>No favorites here yet. Tap &#9734; next to a chore to add one.<% else %>No <%= frequency %> chores yet.<% end %>
+        </p>
       <% else %>
 
       <div class="period-head">
@@ -60,7 +67,7 @@
 
             <ul class="chore-list">
               <% chores.each do |chore| %>
-                <li><%= render chore, locked: locked %></li>
+                <li class="chore-item"><%= render chore, locked: locked %><%= star_button(chore, from: "board") %></li>
               <% end %>
             </ul>
 

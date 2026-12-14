@@ -7,6 +7,19 @@ module ChoresHelper
     LIST_COLORS.fetch(role)
   end
 
+  # The ☆/★ button. Only shown when someone is picked; each person has
+  # their own stars. from: "board" refreshes just the board.
+  def star_button(chore, from: nil)
+    return unless current_user
+    starred = @favorite_ids&.include?(chore.id)
+    label = starred ? "Remove #{chore.name} from #{current_user.name}'s favorites" : "Star #{chore.name} as one of #{current_user.name}'s favorites"
+    button_to favorite_chore_path(chore, from: from), method: :post,
+              class: "star-btn#{" is-starred" if starred}", title: (starred ? "Favorite" : "Make a favorite"),
+              aria: { label: label, pressed: starred }, form: { class: "star-form" } do
+      tag.span(starred ? "\u2605" : "\u2606", "aria-hidden": "true")
+    end
+  end
+
   def percent_done(chores)
     return 0 if chores.empty?
     (chores.count(&:done?) * 100.0 / chores.size).round

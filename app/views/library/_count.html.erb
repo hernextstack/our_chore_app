@@ -1,5 +1,6 @@
 <p class="library-count" id="library-count" aria-live="polite">
   Showing <strong><%= @rows.size %></strong> of <%= @total %> chores
+  <% if @fav_only %>&middot; <strong>&#9733; <%= current_user.name %>'s favorites</strong><% end %>
   <% if @type %>&middot; <strong><%= Chore::SOURCES[@type] %></strong><% end %>
   <% if @role %>on the <strong><%= Chore::LISTS[@role] %></strong><% end %>
   <% if @frequency %>&middot; <strong><%= @frequency.capitalize %></strong><% end %>

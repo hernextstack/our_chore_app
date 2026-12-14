@@ -1,6 +1,6 @@
 class ApplicationController < ActionController::Base
   helper_method :current_user, :can_manage_family?, :current_theme, :in_modal?,
-                :pin_unlocked?, :session_active?
+                :pin_unlocked?, :session_active?, :favorite_ids
 
   private
 
@@ -34,6 +34,20 @@ class ApplicationController < ActionController::Base
   def current_theme
     theme = cookies[:theme]
     ThemesController::THEMES.key?(theme) ? theme : ThemesController::DEFAULT_THEME
+  end
+
+  # Chore ids the picked person starred (empty if nobody is picked).
+  def favorite_ids
+    @favorite_ids ||= current_user ? current_user.favorites.pluck(:chore_id).to_set : Set.new
+  end
+
+  # The "★ Favorites" filter on a page (:board, :all, :library, :dashboard).
+  # ?favorites=1 / 0 turns it on or off; each page remembers its own setting.
+  # It only applies when someone is picked.
+  def favorites_only?(page)
+    key = "favorites_#{page}"
+    session[key] = params[:favorites] == "1" if params.key?(:favorites)
+    current_user.present? && session[key] == true
   end
 
   # Parents who entered their PIN this session. They stay unlocked (even while

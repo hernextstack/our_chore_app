@@ -30,6 +30,9 @@ class Chore < ApplicationRecord
   has_many :completions, class_name: "ChoreCompletion", dependent: :delete_all
   has_many :completers, through: :completions, source: :user
 
+  # Who starred this chore.
+  has_many :favorites, dependent: :delete_all
+
   # The completion that counts right now, i.e. the chore shows as done.
   belongs_to :current_completion, class_name: "ChoreCompletion", optional: true
 

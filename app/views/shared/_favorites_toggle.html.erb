@@ -1,0 +1,13 @@
+<%# locals: (on:, path:) %>
+<%# The "★ Favorites" filter button. path: this page's address (without the setting). %>
+<% if current_user %>
+  <%= link_to path + (path.include?("?") ? "&" : "?") + "favorites=#{on ? 0 : 1}",
+        class: "sort-chip fav-chip#{" is-current" if on}", aria: { pressed: on },
+        title: (on ? "Showing #{current_user.name}'s favorites. Tap to show all" : "Show only #{current_user.name}'s favorites") do %>
+    <span aria-hidden="true"><%= on ? "★" : "☆" %></span> Favorites
+  <% end %>
+<% else %>
+  <span class="sort-chip fav-chip is-disabled" title="Pick who's here to see favorites" aria-disabled="true">
+    <span aria-hidden="true">&#9734;</span> Favorites
+  </span>
+<% end %>

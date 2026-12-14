@@ -113,12 +113,16 @@ class LibraryController < ApplicationController
         times_done: times_done_by_id[chore.id].to_i }
     end
 
-    @all_rows = library_rows + personal_rows
+    @all_rows = (library_rows + personal_rows).map do |row|
+      row.merge(favorite: row[:chore_id].present? && favorite_ids.include?(row[:chore_id]))
+    end
     @total = @all_rows.size
+    @fav_only = favorites_only?(:library)
     @categories = @all_rows.filter_map { _1[:category] }.uniq.sort_by(&:downcase)
     @category = params[:category].presence_in(@categories)
 
     rows = @all_rows
+    rows = rows.select { |row| row[:favorite] } if @fav_only
     rows = rows.select { |row| row[:type] == @type } if @type
     rows = rows.select { |row| row[:role] == @role } if @role
     rows = rows.select { |row| row[:frequency] == @frequency } if @frequency

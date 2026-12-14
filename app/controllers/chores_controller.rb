@@ -76,7 +76,9 @@ class ChoresController < ApplicationController
   def all
     @users = User.all.to_a
     @sort = params[:sort].presence_in(ALL_SORTS.keys) || "board"
+    @fav_only = favorites_only?(:all)
     chores = Chore.includes(current_completion: :user).to_a
+    chores = chores.select { |chore| favorite_ids.include?(chore.id) } if @fav_only
     chores =
       case @sort
       when "name"     then chores.sort_by { |c| c.name.downcase }
@@ -85,6 +87,7 @@ class ChoresController < ApplicationController
       else chores # board order
       end
     @chores_by_frequency = chores.group_by(&:frequency)
+    @favorite_ids = favorite_ids
     @history = ChoreCompletion.includes(:user).order(completed_at: :desc).group_by(&:chore_id)
   end
 
@@ -113,6 +116,21 @@ class ChoresController < ApplicationController
       chore.update(weekday: day) if day.nil? || Chore::WEEKDAYS.key?(day)
     end
     redirect_back fallback_location: all_chores_path, status: :see_other
+  end
+
+  # The star: whoever is picked stars or unstars this chore for themselves.
+  def favorite
+    chore = Chore.find(params[:id])
+    if current_user
+      star = current_user.favorites.find_by(chore: chore)
+      star ? star.destroy : current_user.favorites.create!(chore: chore)
+    end
+
+    if params[:from] == "board"
+      refresh_board
+    else
+      redirect_back fallback_location: all_chores_path, status: :see_other
+    end
   end
 
   # "Start fresh" unchecks every chore in one section (history is kept).
@@ -212,14 +230,19 @@ class ChoresController < ApplicationController
   # @board     – { "daily" => { "parent" => [chores], "child" => [chores] }, ... }
   # @last_done – { chore_id => most recent ChoreCompletion }, for "Last done ..."
   def load_board
+    @favorite_ids = favorite_ids
     @period = current_period
     @users = User.active.to_a
+    @fav_only = favorites_only?(:board)
     chores = Chore.includes(current_completion: :user).to_a
+    chores = chores.select { |chore| @favorite_ids.include?(chore.id) } if @fav_only
     @board = Chore::FREQUENCIES.keys.index_with do |frequency|
       visible_lists.index_with do |role|
         list = chores.select { |chore| chore.frequency == frequency && chore.role == role }
         # Weekly chores go in day order (Sunday first), "any day" chores last.
-        frequency == "weekly" ? list.sort_by.with_index { |chore, i| [chore.weekday || 7, i] } : list
+        list = list.sort_by.with_index { |chore, i| [chore.weekday || 7, i] } if frequency == "weekly"
+        # Your starred chores come first.
+        list.sort_by.with_index { |chore, i| [@favorite_ids.include?(chore.id) ? 0 : 1, i] }
       end
     end
     # The most recent completion of each chore (works on any database).
