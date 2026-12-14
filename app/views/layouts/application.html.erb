@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" <%= tag.attributes(data: { theme: current_theme }) %>>
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Our Chores</title>
     <link rel="icon" href="/icon.svg?v=1" type="image/svg+xml">
-    <meta name="theme-color" content="#FBF6EF" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1C1816" media="(prefers-color-scheme: dark)">
+    <% if current_theme %>
+      <meta name="theme-color" content="<%= { "light" => "#FBF6EF", "dark" => "#1C1816", "girly" => "#FFF1F6" }.fetch(current_theme, "#FBF6EF") %>">
+    <% else %>
+      <meta name="theme-color" content="#FBF6EF" media="(prefers-color-scheme: light)">
+      <meta name="theme-color" content="#1C1816" media="(prefers-color-scheme: dark)">
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -20,16 +24,31 @@
 
   <body>
     <main class="shell">
-      <% unless controller_name == "welcome" %>
-      <nav class="site-nav" aria-label="Main">
-        <%= nav_link "Chores", root_path %>
-        <%= nav_link "Dashboard", dashboard_path %>
-        <%= nav_link "All chores", all_chores_path %>
-        <% if can_manage_family? %>
-          <%= nav_link "Family", users_path %>
+      <header class="site-header">
+        <div class="theme-picker" role="group" aria-label="Theme">
+          <% picked = current_theme || "auto" %>
+          <% ThemesController::THEMES.each do |key, label| %>
+            <%# data-turbo=false: a full reload so the new theme applies to the whole page %>
+            <%= button_to theme_path(theme: key), method: :patch,
+                  class: "theme-btn#{" is-current" if picked == key}",
+                  title: "#{label} theme", aria: { pressed: picked == key, label: "#{label} theme" },
+                  form: { data: { turbo: false } } do %>
+              <span class="theme-dot theme-dot--<%= key %>" aria-hidden="true"></span><span class="theme-name"><%= label %></span>
+            <% end %>
+          <% end %>
+        </div>
+
+        <% unless controller_name == "welcome" %>
+          <nav class="site-nav" aria-label="Main">
+            <%= nav_link "Chores", root_path, :chores %>
+            <%= nav_link "Dashboard", dashboard_path, :dashboard %>
+            <%= nav_link "All chores", all_chores_path, :list %>
+            <% if can_manage_family? %>
+              <%= nav_link "Family", users_path, :family %>
+            <% end %>
+          </nav>
         <% end %>
-      </nav>
-      <% end %>
+      </header>
 
       <% flash.each do |type, message| %>
         <p class="flash flash--<%= type %>" role="status"><%= message %></p>

@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
 
   post "whos-here", to: "whos_here#create", as: :whos_here
+  patch "theme", to: "themes#update", as: :theme
 
   # First-time setup (shown when nobody has been added yet)
   get  "welcome",           to: "welcome#start",         as: :welcome

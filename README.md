@@ -34,7 +34,7 @@ Chore apps often cost $5–10 a month. This one is free, and the code is yours t
 
 ![The dashboard](docs/screenshots/dashboard.png)
 
-It also works on phones and tablets (great on a fridge tablet) and has a dark mode.
+It also works on phones and tablets (great on a fridge tablet), and comes with **Girly (the default), Light and Dark themes**, plus **Auto** to follow your device. Pick one at the bottom of any page.
 
 ## Run it on your computer
 
@@ -63,7 +63,9 @@ The app starts with a few example chores. To change them, edit `db/seeds.rb` bef
 
 | To change… | Look in… |
 |---|---|
-| Colors, fonts and the overall look | `app/assets/stylesheets/chores.css` (colors are at the top) |
+| Colors, fonts and the overall look | `app/assets/stylesheets/chores.css`: each theme is one block of colors at the top |
+| The default theme | `DEFAULT_THEME` in `app/controllers/themes_controller.rb` |
+| Add a new theme | Copy a theme block in `chores.css`, then add its name to `THEMES` in `app/controllers/themes_controller.rb` |
 | The avatar choices | `AVATARS` in `app/models/user.rb` |
 | The starter chores | `db/seeds.rb` |
 | Your time zone (for "today" and dates) | `config.time_zone` in `config/application.rb` |

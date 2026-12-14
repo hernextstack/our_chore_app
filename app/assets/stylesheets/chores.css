@@ -1,8 +1,16 @@
 /* ==========================================================================
    Our Chores: the whole look of the app lives in this one file.
-   Want different colors? Change the values in :root below.
+
+   THEMES. Each theme is one block of colors below:
+     - Light : :root                      (the default)
+     - Dark  : [data-theme="dark"], and "Auto" when the device is in dark mode
+     - Girly : [data-theme="girly"]
+   The theme picker in the footer sets data-theme on <html>.
+   Want a new theme? Copy a block, give it a new name, change the colors,
+   and add the name to THEMES in app/controllers/themes_controller.rb.
    ========================================================================== */
 
+/* ---------- Light (default) ---------- */
 :root {
   --bg: #FBF6EF;
   --card: #FFFFFF;
@@ -10,52 +18,116 @@
   --muted: #7A6E66;
   --line: #EDE4D9;
   --brand: #C8553D;
+  --brand-2: #E9A15B;          /* second color of the progress-bar gradient */
   --done: #4E8F63;
+  --shadow: 0 1px 2px rgba(70, 45, 20, .05), 0 10px 30px -12px rgba(70, 45, 20, .14);
+  --page-glow: none;           /* optional decorative background */
+
+  /* People's colors. These stay recognizable in every theme. */
+  --c-coral: #D9694F;  --c-sage: #5E9470;  --c-lavender: #8A75C9;  --c-sky: #3F8DBF;
+  --c-honey: #C98E1C;  --c-rose: #C45A7C;  --c-teal: #2F9A92;      --c-plum: #9C5A93;
+
+  /* The Parent list and Kid list cards */
+  --c-list-parent: var(--c-honey);
+  --c-list-child: var(--c-sky);
+
+  /* Dashboard graphs (checked for contrast against the card color) */
+  --viz-accent: #C8553D;
+  --viz-muted: #968A7F;
+  --viz-grid: #EDE4D9;
 
   --radius: 22px;
-  --shadow: 0 1px 2px rgba(70, 45, 20, .05), 0 10px 30px -12px rgba(70, 45, 20, .14);
-
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   color-scheme: light;
 }
 
+/* ---------- Dark ---------- */
+:root[data-theme="dark"] {
+  --bg: #1C1816;
+  --card: #27211E;
+  --ink: #F3ECE4;
+  --muted: #A99C91;
+  --line: #3A322D;
+  --brand: #E88B73;
+  --brand-2: #E9A15B;
+  --done: #7DBF8F;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -12px rgba(0, 0, 0, .5);
+  --page-glow: none;
+
+  --c-coral: #EE8A72;  --c-sage: #84BC95;  --c-lavender: #AE9CEB;  --c-sky: #74B5E0;
+  --c-honey: #E3B04D;  --c-rose: #E486A3;  --c-teal: #62C4BB;      --c-plum: #D28CC8;
+
+  --viz-accent: #DC7A60;
+  --viz-muted: #7E726A;
+  --viz-grid: #3A322D;
+
+  color-scheme: dark;
+}
+
+/* "Auto" (no theme picked): follow the device's light/dark setting */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #1C1816;
     --card: #27211E;
     --ink: #F3ECE4;
     --muted: #A99C91;
     --line: #3A322D;
     --brand: #E88B73;
+    --brand-2: #E9A15B;
     --done: #7DBF8F;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -12px rgba(0, 0, 0, .5);
+    --page-glow: none;
+
+    --c-coral: #EE8A72;  --c-sage: #84BC95;  --c-lavender: #AE9CEB;  --c-sky: #74B5E0;
+    --c-honey: #E3B04D;  --c-rose: #E486A3;  --c-teal: #62C4BB;      --c-plum: #D28CC8;
+
+    --viz-accent: #DC7A60;
+    --viz-muted: #7E726A;
+    --viz-grid: #3A322D;
+
     color-scheme: dark;
   }
 }
 
-/* Colors for people (coral, sage, lavender, rose, teal) and lists (honey,
-   sky). `--soft` is a pale tint mixed from the color automatically. */
-.tone--coral    { --accent: #D9694F; }
-.tone--sage     { --accent: #5E9470; }
-.tone--lavender { --accent: #8A75C9; }
-.tone--sky      { --accent: #3F8DBF; }
-.tone--honey    { --accent: #C98E1C; }
-.tone--rose     { --accent: #C45A7C; }
-.tone--teal     { --accent: #2F9A92; }
-.tone--plum     { --accent: #9C5A93; }
+/* ---------- Girly ---------- */
+:root[data-theme="girly"] {
+  --bg: #FFF1F6;
+  --card: #FFFFFF;
+  --ink: #4A1F3D;
+  --muted: #8C5A7C;
+  --line: #F7D9E7;
+  --brand: #D1357F;
+  --brand-2: #B98AE6;
+  --done: #3D9A78;
+  --shadow: 0 1px 2px rgba(150, 30, 90, .06), 0 10px 30px -12px rgba(190, 40, 120, .22);
+  --page-glow:
+    radial-gradient(60rem 40rem at 100% -10%, rgba(255, 182, 213, .55), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, rgba(214, 190, 255, .45), transparent 60%);
 
-@media (prefers-color-scheme: dark) {
-  .tone--coral    { --accent: #EE8A72; }
-  .tone--sage     { --accent: #84BC95; }
-  .tone--lavender { --accent: #AE9CEB; }
-  .tone--sky      { --accent: #74B5E0; }
-  .tone--honey    { --accent: #E3B04D; }
-  .tone--rose     { --accent: #E486A3; }
-  .tone--teal     { --accent: #62C4BB; }
-  .tone--plum     { --accent: #D28CC8; }
+  --c-list-parent: #D1357F;
+  --c-list-child: #9B6FD6;
+
+  --viz-accent: #D1357F;
+  --viz-muted: #A88498;
+  --viz-grid: #F7D9E7;
+
+  color-scheme: light;
 }
+
+/* Each color class points at its theme color. `--soft` is a pale tint
+   mixed from it automatically. */
+.tone--coral    { --accent: var(--c-coral); }
+.tone--sage     { --accent: var(--c-sage); }
+.tone--lavender { --accent: var(--c-lavender); }
+.tone--sky      { --accent: var(--c-sky); }
+.tone--honey    { --accent: var(--c-honey); }
+.tone--rose     { --accent: var(--c-rose); }
+.tone--teal     { --accent: var(--c-teal); }
+.tone--plum     { --accent: var(--c-plum); }
+.tone--list-parent { --accent: var(--c-list-parent); }
+.tone--list-child  { --accent: var(--c-list-child); }
 
 [class*="tone--"] { --soft: color-mix(in srgb, var(--accent) 14%, var(--card)); }
 
@@ -65,7 +137,8 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page-glow), var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 17px;
@@ -211,7 +284,7 @@ h2 { font-size: 1.75rem; letter-spacing: -.01em; }
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand), #E9A15B);
+  background: linear-gradient(90deg, var(--brand), var(--brand-2));
   transition: width .4s ease;
 }
 
@@ -979,18 +1052,7 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
    else". Both checked for contrast against the card in light and dark mode.
    ========================================================================== */
 
-:root {
-  --viz-accent: #C8553D;
-  --viz-muted: #968A7F;
-  --viz-grid: #EDE4D9;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --viz-accent: #DC7A60;
-    --viz-muted: #7E726A;
-    --viz-grid: #3A322D;
-  }
-}
+/* (Graph colors are set per theme at the top of this file.) */
 
 .dash {
   display: grid;
@@ -1184,4 +1246,71 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 @media (max-width: 560px) {
   .m-long { display: none; }
   .m-short { display: inline; }
+}
+
+/* ---------- Top bar: theme picker (left) + menu (right) ---------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 8px;
+}
+.site-header .site-nav { margin: 0; }
+
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.theme-picker form { margin: 0; }
+.theme-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px 4px 5px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.theme-btn:hover { color: var(--ink); background: var(--card); }
+.theme-btn.is-current { color: var(--ink); background: var(--card); box-shadow: 0 0 0 1.5px var(--brand); }
+.theme-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Phones: just the color dots (names stay available to screen readers) */
+@media (max-width: 560px) {
+  .site-header { justify-content: center; }
+  .theme-name { display: none; }
+  .theme-btn { padding: 5px; }
+  .theme-dot { width: 22px; height: 22px; }
+}
+
+/* Little previews of each theme */
+.theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
+.theme-dot--light { background: linear-gradient(135deg, #FBF6EF 50%, #C8553D 50%); }
+.theme-dot--dark  { background: linear-gradient(135deg, #27211E 50%, #E88B73 50%); }
+.theme-dot--girly { background: linear-gradient(135deg, #FFD6E8 50%, #D1357F 50%); }
+.theme-dot--auto  { background: linear-gradient(135deg, #FBF6EF 50%, #27211E 50%); }
+
+/* Top menu icons */
+.nav-link { display: inline-flex; align-items: center; gap: 6px; }
+.nav-link .icon { width: 18px; height: 18px; }
+@media (max-width: 480px) {
+  .site-nav { justify-content: space-between; gap: 2px; width: 100%; }
+  .nav-link { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: .75rem; border-radius: 14px; }
+  .nav-link .icon { width: 20px; height: 20px; }
 }

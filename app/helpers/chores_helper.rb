@@ -1,7 +1,7 @@
 module ChoresHelper
   # Colors for the two lists. (Each person's color is saved on them; see
   # User::COLORS.)
-  LIST_COLORS = { "parent" => "honey", "child" => "sky" }.freeze
+  LIST_COLORS = { "parent" => "list-parent", "child" => "list-child" }.freeze
 
   def list_color(role)
     LIST_COLORS.fetch(role)
