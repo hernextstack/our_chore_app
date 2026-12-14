@@ -38,7 +38,7 @@
             <%= nav_link "Chores", root_path, :chores %>
             <%= nav_link "Dashboard", dashboard_path, :dashboard %>
             <%= nav_link "All chores", all_chores_path, :list %>
-            <%= nav_link "Library", library_path, :library %>
+            <%= nav_link "Library", library_path, :library, locked: !can_manage_family? %>
             <% if can_manage_family? %>
               <%= nav_link "Family", users_path, :family %>
             <% end %>
@@ -52,9 +52,48 @@
       <%= yield %>
     </main>
 
+    <%# New/Edit pop-ups load in here (see the script below) %>
+    <%= turbo_frame_tag "modal" %>
+
     <footer class="foot">
       A free chore chart from <strong>HerNextStack</strong>
       <span class="foot-copy">&copy; 2027 HerNextStack</span>
     </footer>
+    <script>
+      // Pop-ups for New/Edit pages, loaded into <turbo-frame id="modal">.
+      (() => {
+        if (window.choreModalsReady) return;
+        window.choreModalsReady = true;
+        const frame = () => document.querySelector("turbo-frame#modal");
+        const open = () => {
+          const dialog = frame()?.querySelector("dialog[data-modal]");
+          if (dialog && !dialog.open) dialog.showModal();
+        };
+        const empty = () => { const f = frame(); if (f) { f.removeAttribute("src"); f.innerHTML = ""; } };
+        // Open when a New/Edit page arrives (or comes back with an error).
+        ["turbo:frame-load", "turbo:frame-render"].forEach((name) =>
+          document.addEventListener(name, (event) => { if (event.target.id === "modal") open(); }));
+        // Closing the pop-up (Cancel, x, Esc, click outside) empties it.
+        document.addEventListener("close", (event) => {
+          if (event.target.matches?.("turbo-frame#modal dialog[data-modal]")) empty();
+        }, true);
+        // After saving, the server says where to go next: reload that page.
+        document.addEventListener("turbo:before-stream-render", (event) => {
+          const stream = event.target;
+          if (stream.getAttribute("action") === "redirect") {
+            event.detail.render = () => window.Turbo.visit(stream.getAttribute("target"), { action: "replace" });
+          }
+        });
+        // Don't keep an open pop-up in the back-button snapshot.
+        document.addEventListener("turbo:before-cache", empty);
+        // After a wrong PIN, open that parent's PIN pop-up again.
+        document.addEventListener("turbo:load", () => {
+          document.querySelectorAll("dialog[data-open-on-load]").forEach((dialog) => {
+            if (!dialog.open) dialog.showModal();
+            dialog.querySelector("input[name=pin]")?.focus();
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

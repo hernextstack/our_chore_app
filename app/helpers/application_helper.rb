@@ -1,10 +1,51 @@
 module ApplicationHelper
   # A link in the top menu with an icon, highlighted when you're on that page.
-  def nav_link(label, path, icon_name)
+  # locked: shows a small lock (the page needs a parent).
+  def nav_link(label, path, icon_name, locked: false)
     current = current_page?(path) ||
               (path == users_path && controller_name == "users")
-    link_to path, class: "nav-link#{" is-current" if current}", aria: { current: (current ? "page" : nil) } do
-      safe_join([icon(icon_name), tag.span(label)])
+    link_to path, class: "nav-link#{" is-current" if current}#{" is-locked" if locked}",
+                  aria: { current: (current ? "page" : nil) }, title: (locked ? "For parents" : nil) do
+      parts = [icon(icon_name), tag.span(label)]
+      parts << tag.span(icon(:lock), class: "nav-lock", "aria-hidden": "true") if locked
+      safe_join(parts)
+    end
+  end
+
+  # Wraps a New/Edit page. Opened from a link with data-turbo-frame="modal"
+  # it shows as a pop-up; opened directly, it's a normal page.
+  #   <%= modal_page title: "New chore", back: ["\u2190 Back", path], lede: "..." do %> ...form... <% end %>
+  def modal_page(title:, back: nil, lede: nil, &block)
+    body = capture(&block)
+    if in_modal?
+      turbo_frame_tag "modal" do
+        tag.dialog(class: "modal modal--form", aria: { labelledby: "modal-title" }, data: { modal: true },
+                   onclick: "if (event.target === this) this.close()") do
+          tag.div(class: "modal-body") do
+            head = tag.div(class: "modal-head") do
+              tag.h2(title, id: "modal-title") +
+                tag.button("\u00D7", type: "button", class: "modal-close", aria: { label: "Close" },
+                                      onclick: "this.closest('dialog').close()")
+            end
+            safe_join([head, (tag.p(lede, class: "modal-lede") if lede.present?), body].compact)
+          end
+        end
+      end
+    else
+      header = tag.header(class: "page-head") do
+        safe_join([(link_to(back[0], back[1], class: "back") if back), tag.h1(title),
+                   (tag.p(lede, class: "lede") if lede.present?)].compact)
+      end
+      header + body
+    end
+  end
+
+  # "Cancel": closes the pop-up, or goes back on a normal page.
+  def cancel_button(path)
+    if in_modal?
+      tag.button("Cancel", type: "button", class: "btn-reset", onclick: "this.closest('dialog').close()")
+    else
+      link_to "Cancel", path, class: "btn-reset"
     end
   end
 
@@ -24,6 +65,7 @@ module ApplicationHelper
     restore: '<path d="M3 12a9 9 0 1 0 2.64-6.36"/><path d="M3 4v5h5"/>',
     archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',
     plus:    '<path d="M12 5v14M5 12h14"/>',
+    lock:    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     person:  '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     # Top menu
     chores:    '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>',

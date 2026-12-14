@@ -14,11 +14,17 @@ class User < ApplicationRecord
   # Every chore this person has ever finished, with dates.
   # - Archiving a person keeps all of these.
   # - Deleting a person deletes all of these too: `dependent: :destroy` here,
-  #   backed up by ON DELETE CASCADE on chore_completions.user_id in Postgres.
+  #   backed up by ON DELETE CASCADE on chore_completions.user_id in the database.
   has_many :chore_completions, dependent: :destroy
   has_many :completed_chores, through: :chore_completions, source: :chore
 
+  # Optional parent PIN. bcrypt scrambles it into pin_digest; the digits are
+  # never stored. `pin` / `pin_confirmation` are only set when choosing a new one.
+  has_secure_password :pin, validations: false
+
   before_validation { self.name = name.to_s.squish }
+  # Only parents can have a PIN, and turning the lock off forgets it.
+  before_validation :clear_pin, unless: -> { parent? && pin_locked? }
 
   validates :name, presence: true, length: { maximum: 40 },
                    uniqueness: { case_sensitive: false, message: "is already in your family" }
@@ -26,6 +32,7 @@ class User < ApplicationRecord
   validates :color, inclusion: { in: COLORS, message: "must be one of the choices" }
   validates :avatar, inclusion: { in: AVATARS, message: "must be one of the choices" }, allow_blank: true
   validate :family_keeps_a_parent, on: :update
+  validate :pin_is_four_digits
 
   default_scope { order(:position, :id) }
 
@@ -45,6 +52,11 @@ class User < ApplicationRecord
 
   def parent?
     role == "parent"
+  end
+
+  # This parent needs their PIN to become "Who's here".
+  def pin_required?
+    parent? && pin_locked? && pin_digest.present?
   end
 
   def archived?
@@ -83,6 +95,24 @@ class User < ApplicationRecord
   end
 
   private
+
+  def clear_pin
+    self.pin_locked = false
+    self.pin_digest = nil
+  end
+
+  # Locked parents need a 4-digit PIN: a new one (typed twice), or the one
+  # they already have when they leave the PIN boxes empty.
+  def pin_is_four_digits
+    return unless parent? && pin_locked?
+
+    if pin.present?
+      errors.add(:pin, "must be exactly 4 digits") unless pin.to_s.match?(/\A\d{4}\z/)
+      errors.add(:pin_confirmation, "doesn't match the PIN") if pin != pin_confirmation
+    elsif pin_digest.blank?
+      errors.add(:pin, "is needed to lock this parent (4 digits)")
+    end
+  end
 
   def other_active_parents?
     User.active.where(role: "parent").where.not(id: id).exists?

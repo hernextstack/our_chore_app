@@ -4,7 +4,7 @@
     <p class="lede">Every chore, and everyone who has ever done it.</p>
   </div>
   <% if current_user&.parent? %>
-    <%= link_to "+ New chore", new_chore_path(return_to: request.fullpath), class: "btn-primary" %>
+    <%= link_to "+ New chore", new_chore_path(return_to: request.fullpath), class: "btn-primary", data: { turbo_frame: "modal" } %>
   <% end %>
 </header>
 
@@ -41,7 +41,7 @@
             <h3 class="all-name">
               <span class="all-name-text"><%= chore_type_icon(chore) %><%= chore.name.upcase_first %></span>
               <% if current_user&.parent? %>
-                <%= link_to icon(:edit), edit_chore_path(chore, return_to: request.fullpath), class: "icon-btn icon-btn--sm",
+                <%= link_to icon(:edit), edit_chore_path(chore, return_to: request.fullpath), class: "icon-btn icon-btn--sm", data: { turbo_frame: "modal" },
                       aria: { label: "Edit #{chore.name}" }, title: "Edit" %>
               <% end %>
             </h3>

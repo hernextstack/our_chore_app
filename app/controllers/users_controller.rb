@@ -21,7 +21,7 @@ class UsersController < ApplicationController
     @user.save!
     # Setting up for the first time? The first parent is picked automatically.
     session[:user_id] = @user.id if current_user.nil? && @user.parent?
-    redirect_to users_path, notice: "#{@user.name} was added."
+    redirect_after_save users_path, notice: "#{@user.name} was added."
   rescue ActiveRecord::RecordInvalid
     render :new, status: :unprocessable_entity
   end
@@ -31,8 +31,11 @@ class UsersController < ApplicationController
   end
 
   def update
-    @user.update!(user_params)
-    redirect_to users_path, notice: "#{@user.name} was saved.", status: :see_other
+    User.transaction do
+      @user.update!(user_params)
+      share_pin_with_other_parents if params[:pin_for_all_parents] == "1"
+    end
+    redirect_after_save users_path, notice: "#{@user.name} was saved."
   rescue ActiveRecord::RecordInvalid
     @history_count = @user.chore_completions.count
     render :edit, status: :unprocessable_entity
@@ -48,7 +51,7 @@ class UsersController < ApplicationController
 
   def restore
     @user.restore!
-    redirect_to users_path, notice: "#{@user.name} is back on the chore board.", status: :see_other
+    redirect_after_save users_path, notice: "#{@user.name} is back on the chore board."
   end
 
   # Delete: remove the person and ALL of their chore history for good.
@@ -67,7 +70,15 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:name, :role, :color, :avatar)
+    params.require(:user).permit(:name, :role, :color, :avatar, :pin_locked, :pin, :pin_confirmation)
+  end
+
+  # "Use this PIN for all parents": every other parent gets the same lock and PIN.
+  def share_pin_with_other_parents
+    return unless @user.pin_required? && @user.pin.present?
+    User.active.where(role: "parent").where.not(id: @user.id).find_each do |parent|
+      parent.update!(pin_locked: true, pin: @user.pin, pin_confirmation: @user.pin)
+    end
   end
 
   def require_parent
@@ -81,8 +92,8 @@ class UsersController < ApplicationController
   def refuse_only_parent(action)
     return false unless @user.only_parent?
 
-    redirect_to users_path, status: :see_other,
-                alert: "#{@user.name} is the only parent and can't be #{action}. Add another parent first."
+    redirect_after_save users_path,
+                        alert: "#{@user.name} is the only parent and can't be #{action}. Add another parent first."
     true
   end
 
@@ -91,9 +102,9 @@ class UsersController < ApplicationController
   def leave_family_page(message)
     if @user.id == session[:user_id]
       session.delete(:user_id)
-      redirect_to root_path, notice: message, status: :see_other
+      redirect_after_save root_path, notice: message
     else
-      redirect_to users_path, notice: message, status: :see_other
+      redirect_after_save users_path, notice: message
     end
   end
 end

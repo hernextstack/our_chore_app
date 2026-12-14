@@ -9,20 +9,16 @@
         Who's checking things off?
       <% end %>
     </h2>
+    <% if session_active? %>
+      <%= button_to whos_here_path, method: :delete, class: "btn-reset btn-end-session" do %>
+        <%= icon(:lock) %> End session
+      <% end %>
+    <% end %>
   </div>
 
   <div class="who-list">
     <% @users.each do |user| %>
-      <% current = user == current_user %>
-      <%= button_to whos_here_path(user_id: user.id),
-            class: "who-btn tone--#{user.color}#{" is-current" if current}",
-            aria: { pressed: current } do %>
-        <%= avatar_tag(user) %>
-        <span class="who-name">
-          <%= user.name %>
-          <small><%= user.role_label %></small>
-        </span>
-      <% end %>
+      <%= render "whos_here/pick_button", user: user %>
     <% end %>
     <% if @users.empty? %>
       <%= link_to "+ Add a person", new_user_path, class: "btn-primary" %>

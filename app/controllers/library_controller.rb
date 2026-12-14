@@ -9,6 +9,18 @@ class LibraryController < ApplicationController
   SORTS = %w[type name role added].freeze
   VIEW_PARAMS = %i[type role frequency category q sort dir].freeze
 
+  # The Library is for parents (PIN-protected when a parent is locked).
+  # Others see a "for parents" page where a parent can unlock it.
+  before_action do
+    next if can_manage_family?
+    if request.get?
+      @parents = User.active.where(role: "parent")
+      render :locked
+    else
+      redirect_to library_path, alert: "The chore library is for parents."
+    end
+  end
+
   def index
     load_rows
   end

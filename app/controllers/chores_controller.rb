@@ -30,7 +30,7 @@ class ChoresController < ApplicationController
     @chore = Chore.new(chore_params.merge(source: "personal"))
     @chore.display_order = next_display_order(@chore)
     @chore.save!
-    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was added to the #{Chore::LISTS[@chore.role]}.", status: :see_other
+    redirect_after_save return_path, notice: "\u201C#{@chore.name}\u201D was added to the #{Chore::LISTS[@chore.role]}."
   rescue ActiveRecord::RecordInvalid
     @from_library = params[:from_library] == "1"
     @duplicate = find_duplicate(@chore)
@@ -51,7 +51,7 @@ class ChoresController < ApplicationController
 
     @chore.display_order = next_display_order(@chore) if @chore.role_changed? || @chore.frequency_changed?
     @chore.save!
-    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was saved.", status: :see_other
+    redirect_after_save return_path, notice: "\u201C#{@chore.name}\u201D was saved."
   rescue ActiveRecord::RecordInvalid
     @history_count = @chore.completions.count
     @duplicate = find_duplicate(@chore)
@@ -61,7 +61,7 @@ class ChoresController < ApplicationController
   # Deletes the chore and its history (the page asks first).
   def destroy
     @chore.destroy!
-    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was deleted.", status: :see_other
+    redirect_after_save return_path, notice: "\u201C#{@chore.name}\u201D was deleted."
   end
 
   # "All chores": every chore, and everyone who has ever completed it.
@@ -156,7 +156,7 @@ class ChoresController < ApplicationController
     copy.display_order = next_display_order(copy)
 
     if copy.save
-      redirect_to return_path, status: :see_other,
+      redirect_after_save return_path,
                   notice: "Saved as your own chore \u201C#{copy.name}\u201D. The library chore \u201C#{library_name}\u201D is unchanged."
     else
       # Show the problem on this edit form, e.g. the name is still the same as

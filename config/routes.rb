@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   end
 
   post "whos-here", to: "whos_here#create", as: :whos_here
+  delete "whos-here", to: "whos_here#destroy"            # "End session"
   patch "theme", to: "themes#update", as: :theme
 
   # First-time setup (shown when nobody has been added yet)

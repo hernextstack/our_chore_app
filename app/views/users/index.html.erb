@@ -11,12 +11,12 @@
         <div class="family-info">
           <strong><%= user.name %></strong>
           <small>
-            <%= user.role_label %> &middot;
+            <%= user.role_label %><% if user.pin_required? %> &middot; <span class="pin-badge"><%= icon(:lock) %> PIN</span><% end %> &middot;
             <%= pluralize(@done_counts[user.id].to_i, "chore") %> done so far
           </small>
         </div>
         <div class="row-actions">
-          <%= link_to icon(:edit), edit_user_path(user), class: "icon-btn",
+          <%= link_to icon(:edit), edit_user_path(user), class: "icon-btn", data: { turbo_frame: "modal" },
                 aria: { label: "Edit #{user.name}" }, title: "Edit" %>
           <button type="button" class="icon-btn icon-btn--danger"
                   aria-label="Remove <%= user.name %>" title="Archive or delete"
@@ -33,7 +33,7 @@
 <% end %>
 
 <div class="form-actions">
-  <%= link_to "+ Add a person", new_user_path, class: "btn-primary" %>
+  <%= link_to "+ Add a person", new_user_path, class: "btn-primary", data: { turbo_frame: "modal" } %>
 </div>
 
 <% if @archived_users.any? %>

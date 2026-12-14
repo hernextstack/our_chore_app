@@ -58,6 +58,42 @@
     </fieldset>
   <% end %>
 
+  <%# PIN lock: only for parents (shown when "Parent" is picked; see chores.css) %>
+  <fieldset class="field field--pin">
+    <legend class="field-label">PIN lock</legend>
+    <label class="choice pin-toggle">
+      <%= f.hidden_field :pin_locked, value: "0", id: nil %>
+      <%= f.check_box :pin_locked, {}, "1", nil %>
+      <span class="choice-body">
+        <strong>Lock with a PIN</strong>
+        <small>Ask for a 4-digit PIN before this parent can use the Library or change anything.</small>
+      </span>
+    </label>
+    <div class="pin-fields">
+      <% if user.pin_digest.present? %>
+        <p class="form-hint">This parent already has a PIN. Leave these empty to keep it.</p>
+      <% end %>
+      <div class="pin-row">
+        <div>
+          <%= f.label :pin, "PIN", class: "field-label" %>
+          <%= f.password_field :pin, class: "input pin-input", inputmode: "numeric", pattern: "\\d{4}",
+                maxlength: 4, autocomplete: "new-password", placeholder: "••••", value: nil %>
+        </div>
+        <div>
+          <%= f.label :pin_confirmation, "Type it again", class: "field-label" %>
+          <%= f.password_field :pin_confirmation, class: "input pin-input", inputmode: "numeric", pattern: "\\d{4}",
+                maxlength: 4, autocomplete: "new-password", placeholder: "••••", value: nil %>
+        </div>
+      </div>
+      <% if User.active.where(role: "parent").where.not(id: user.id).exists? %>
+        <label class="pin-all">
+          <%= check_box_tag :pin_for_all_parents, "1", false %>
+          Use this PIN for all parents
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
   <fieldset class="field">
     <legend class="field-label">Color</legend>
     <div class="swatches">
@@ -93,7 +129,7 @@
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn-primary" %>
     <% if cancel_path %>
-      <%= link_to "Cancel", cancel_path, class: "btn-reset" %>
+      <%= cancel_button cancel_path %>
     <% end %>
   </div>
 <% end %>

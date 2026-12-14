@@ -1,0 +1,19 @@
+<header class="page-head">
+  <h1>Chore library</h1>
+  <p class="lede">Every chore that comes with the app, plus your own personal chores.</p>
+</header>
+
+<section class="locked-card" aria-labelledby="locked-title">
+  <span class="locked-icon" aria-hidden="true"><%= icon(:lock) %></span>
+  <h2 id="locked-title">The Library is for parents</h2>
+  <% if @parents.any? %>
+    <p>Pick a parent to open it. Parents with a lock will be asked for their PIN.</p>
+    <div class="who-list locked-parents">
+      <% @parents.each do |parent| %>
+        <%= render "whos_here/pick_button", user: parent, return_to: library_path %>
+      <% end %>
+    </div>
+  <% else %>
+    <p>Add a parent on the Family page first.</p>
+  <% end %>
+</section>

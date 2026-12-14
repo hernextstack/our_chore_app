@@ -1,27 +1,24 @@
 <% name = @chore.name_was.presence || @chore.name %>
-<header class="page-head">
-  <%= link_to "← Back", return_path, class: "back" %>
-  <h1>Edit &ldquo;<%= name %>&rdquo;</h1>
-  <p class="lede">
-    <span class="badge badge--source"><%= @chore.source_label %></span>
-    <%= Chore::LISTS[@chore.role_was || @chore.role] %> &middot; <%= (@chore.frequency_was || @chore.frequency).capitalize %>
-  </p>
-</header>
+<% lede = capture do %>
+  <span class="badge badge--source"><%= @chore.source_label %></span>
+  <%= Chore::LISTS[@chore.role_was || @chore.role] %> &middot; <%= (@chore.frequency_was || @chore.frequency).capitalize %>
+<% end %>
+<%= modal_page title: "Edit \u201C#{name}\u201D", back: ["\u2190 Back", return_path], lede: lede do %>
+  <%= render "form", chore: @chore, submit_label: (@chore.library? ? "Save" : "Save changes") %>
 
-<%= render "form", chore: @chore, submit_label: (@chore.library? ? "Save" : "Save changes") %>
-
-<section class="danger-zone" aria-labelledby="delete-title">
-  <h2 id="delete-title">Delete this chore</h2>
-  <p>
-    Takes it off your chore board<%= @history_count.positive? ? " and erases its history (done #{pluralize(@history_count, "time")})" : "" %>.
-    This can't be undone.
-  </p>
-  <%
-    warning = "Delete “#{name}”?"
-    warning += " It's been done #{pluralize(@history_count, "time")}; that history will be erased too." if @history_count.positive?
-  %>
-  <%= button_to chore_path(@chore), method: :delete, class: "btn-danger", params: { return_to: return_path },
-        form: { data: { turbo_confirm: warning } } do %>
-    <%= icon(:trash) %> Delete chore
-  <% end %>
-</section>
+  <section class="danger-zone" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete this chore</h2>
+    <p>
+      Takes it off your chore board<%= @history_count.positive? ? " and erases its history (done #{pluralize(@history_count, "time")})" : "" %>.
+      This can't be undone.
+    </p>
+    <%
+      warning = "Delete “#{name}”?"
+      warning += " It's been done #{pluralize(@history_count, "time")}; that history will be erased too." if @history_count.positive?
+    %>
+    <%= button_to chore_path(@chore), method: :delete, class: "btn-danger", params: { return_to: return_path },
+          form: { data: { turbo_confirm: warning } } do %>
+      <%= icon(:trash) %> Delete chore
+    <% end %>
+  </section>
+<% end %>

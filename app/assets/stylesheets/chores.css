@@ -1764,3 +1764,126 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 }
 .form-errors-link { margin: 8px 0 0; font-weight: 700; }
 .form-errors-link a { color: var(--brand); }
+
+/* ---------- Parent PIN ---------- */
+
+/* Family form: PIN section only for parents, PIN boxes only when locked */
+.field--pin { display: none; }
+.form-card:has(input[name="user[role]"][value="parent"]:checked) .field--pin { display: block; }
+.pin-toggle { align-items: center; }
+.pin-toggle input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--brand); flex: none; }
+.pin-fields { display: none; margin-top: 12px; }
+.field--pin:has(#user_pin_locked:checked) .pin-fields { display: block; }
+.pin-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.pin-input { font-size: 1.3rem; letter-spacing: .5em; text-align: center; max-width: 220px; }
+.pin-all { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 600; cursor: pointer; }
+.pin-all input { width: 18px; height: 18px; accent-color: var(--brand); }
+.form-hint { margin: 0 0 10px; color: var(--muted); font-size: .9rem; }
+.pin-badge { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--ink); }
+.pin-badge .icon { width: 13px; height: 13px; }
+
+/* Who's here: lock on locked parents, End session, PIN pop-up */
+.who-lock { display: grid; place-items: center; margin-left: 2px; color: var(--muted); }
+.who-lock .icon { width: 15px; height: 15px; }
+.btn-end-session { display: inline-flex; align-items: center; gap: 6px; }
+.btn-end-session .icon { width: 15px; height: 15px; }
+.who-head form { margin: 0; }
+
+.modal--pin { width: min(380px, calc(100vw - 32px)); }
+.pin-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.pin-head h2 { margin: 0; font-size: 1.3rem; }
+.pin-head .avatar { background: var(--soft); color: var(--accent); }
+.pin-form { display: grid; gap: 4px; }
+.pin-input--big { max-width: none; width: 100%; min-height: 60px; font-size: 1.8rem; }
+.pin-error { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--brand) 12%, var(--card)); color: var(--ink); font-weight: 600; }
+
+/* ---------- New / Edit pop-ups ---------- */
+
+.modal--form {
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.modal-head h2 { font-size: 1.6rem; margin: 0; }
+.modal-close {
+  appearance: none;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-close:hover { color: var(--ink); border-color: var(--muted); }
+.modal-close:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.modal-lede { margin: 0 0 16px; color: var(--muted); }
+/* The form card sits flat inside the pop-up */
+.modal--form .form-card { max-width: none; padding: 0; box-shadow: none; background: transparent; }
+.modal--form .danger-zone { max-width: none; }
+
+/* Library link with a lock, and the "for parents" page */
+.nav-lock { display: inline-grid; place-items: center; margin-left: -2px; opacity: .7; }
+.nav-lock .icon { width: 12px; height: 12px; }
+@media (max-width: 480px) { .nav-lock { position: absolute; margin: 0 0 0 26px; } .nav-link.is-locked { position: relative; } }
+.locked-card {
+  max-width: 560px;
+  padding: 28px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.locked-card h2 { font-size: 1.5rem; margin: 10px 0 6px; }
+.locked-card p { margin: 0 0 18px; color: var(--muted); }
+.locked-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 14%, var(--card));
+  color: var(--brand);
+}
+.locked-icon .icon { width: 24px; height: 24px; }
+.locked-parents { justify-content: center; }
+
+/* ---------- Chore library as a list of boxes ---------- */
+
+.lib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lib-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.lib-main { display: grid; gap: 8px; min-width: 0; flex: 1 1 260px; }
+.lib-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.lib-name .badge { font-family: var(--font-body); font-size: .75rem; }
+.lib-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-actions { display: flex; align-items: center; }
+.lib-actions .added-cell { flex-wrap: nowrap; }

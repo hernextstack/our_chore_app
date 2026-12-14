@@ -1,21 +1,16 @@
 <% name = @user.name_was.presence || @user.name %>
-<header class="page-head">
-  <%= link_to "← Back to family", users_path, class: "back" %>
-  <h1>Edit <%= name %></h1>
-  <% if @user.archived? %>
-    <p class="lede">Archived: hidden from the chore board.</p>
-  <% end %>
-</header>
+<%= modal_page title: "Edit #{name}", back: ["\u2190 Back to family", users_path],
+      lede: (@user.archived? ? "Archived: hidden from the chore board." : nil) do %>
+  <%= render "form", user: @user, submit_label: "Save changes", cancel_path: users_path %>
 
-<%= render "form", user: @user, submit_label: "Save changes", cancel_path: users_path %>
+  <section class="danger-zone" aria-labelledby="remove-title">
+    <h2 id="remove-title">Archive or delete <%= name %></h2>
+    <p>Archiving hides them but keeps their chore history. Deleting erases them and their history.</p>
+    <button type="button" class="btn-danger"
+            onclick="document.getElementById('remove-user-<%= @user.id %>').showModal()">
+      <%= icon(:trash) %> Archive or delete&hellip;
+    </button>
+  </section>
 
-<section class="danger-zone" aria-labelledby="remove-title">
-  <h2 id="remove-title">Archive or delete <%= name %></h2>
-  <p>Archiving hides them but keeps their chore history. Deleting erases them and their history.</p>
-  <button type="button" class="btn-danger"
-          onclick="document.getElementById('remove-user-<%= @user.id %>').showModal()">
-    <%= icon(:trash) %> Archive or delete&hellip;
-  </button>
-</section>
-
-<%= render "remove_dialog", user: @user, history_count: @history_count %>
+  <%= render "remove_dialog", user: @user, history_count: @history_count %>
+<% end %>

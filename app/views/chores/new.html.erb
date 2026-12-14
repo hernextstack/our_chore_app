@@ -1,9 +1,5 @@
-<header class="page-head">
-  <%= link_to "← Back", return_path, class: "back" %>
-  <h1><%= @from_library ? "Edit a copy" : "New chore" %></h1>
-  <p class="lede">
-    <%= @from_library ? "Change anything you like, then save it as your own chore." : "Add a chore of your own to the Parent list or the Kid list." %>
-  </p>
-</header>
-
-<%= render "form", chore: @chore, submit_label: "Add chore", from_library: @from_library %>
+<%= modal_page title: (@from_library ? "Edit a copy" : "New chore"),
+      back: ["\u2190 Back", return_path],
+      lede: (@from_library ? "Change anything you like, then save it as your own chore." : "Add a chore of your own to the Parent list or the Kid list.") do %>
+  <%= render "form", chore: @chore, submit_label: "Add chore", from_library: @from_library %>
+<% end %>

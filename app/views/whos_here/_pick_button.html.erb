@@ -1,0 +1,56 @@
+<%# locals: (user:, return_to: nil) %>
+<%#
+  One person's button for picking "Who's here". A locked parent's button
+  opens their PIN pop-up instead. return_to: where to go afterwards (e.g. the
+  Library); the chore board if empty.
+%>
+<% current = user == current_user %>
+<% needs_pin = user.pin_required? && !current && !pin_unlocked?(user) %>
+<% chip = capture do %>
+  <%= avatar_tag(user) %>
+  <span class="who-name">
+    <%= user.name %>
+    <small><%= user.role_label %></small>
+  </span>
+  <% if needs_pin %>
+    <span class="who-lock" title="Needs a PIN"><%= icon(:lock) %><span class="visually-hidden">(needs a PIN)</span></span>
+  <% end %>
+<% end %>
+
+<% if needs_pin %>
+  <button type="button" class="who-btn tone--<%= user.color %>"
+          onclick="document.getElementById('pin-dialog-<%= user.id %>').showModal()">
+    <%= chip %>
+  </button>
+  <dialog id="pin-dialog-<%= user.id %>" class="modal modal--pin" aria-labelledby="pin-title-<%= user.id %>"
+          data-turbo-temporary <%= "data-open-on-load" if flash[:pin_for].to_s == user.id.to_s %>
+          onclick="if (event.target === this) this.close()">
+    <div class="modal-body">
+      <div class="pin-head tone--<%= user.color %>">
+        <%= avatar_tag(user) %>
+        <h2 id="pin-title-<%= user.id %>">Enter <%= user.name %>'s PIN</h2>
+      </div>
+      <% if flash[:pin_for].to_s == user.id.to_s %>
+        <p class="pin-error" role="alert">That PIN isn't right. Try again.</p>
+      <% end %>
+      <%= form_with url: whos_here_path, method: :post, class: "pin-form" do %>
+        <%= hidden_field_tag :user_id, user.id, id: nil %>
+        <% if return_to %><%= hidden_field_tag :return_to, return_to, id: nil %><% end %>
+        <label class="visually-hidden" for="pin-<%= user.id %>">4-digit PIN</label>
+        <input type="password" id="pin-<%= user.id %>" name="pin" class="input pin-input pin-input--big"
+               inputmode="numeric" pattern="\d{4}" minlength="4" maxlength="4" required
+               autocomplete="off" placeholder="••••">
+        <div class="modal-actions">
+          <button type="button" class="btn-reset" onclick="this.closest('dialog').close()">Cancel</button>
+          <button type="submit" class="btn-primary">Unlock</button>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+<% else %>
+  <%= button_to whos_here_path, params: { user_id: user.id, return_to: return_to }.compact,
+        class: "who-btn tone--#{user.color}#{" is-current" if current}",
+        aria: { pressed: current } do %>
+    <%= chip %>
+  <% end %>
+<% end %>

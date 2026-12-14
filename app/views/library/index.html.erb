@@ -68,46 +68,37 @@
 <% if @rows.empty? %>
   <p class="empty">No chores match. Try a different word, or fewer filters.</p>
 <% else %>
-  <%
-    sort_header = lambda do |key, label|
-      active = @sort == key
-      next_dir = active && @dir == "asc" ? "desc" : "asc"
-      arrow = active ? (@dir == "asc" ? "↑" : "↓") : "↕"
-      link_to library_path(type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: key, dir: next_dir),
-              class: "sort-link#{" is-active" if active}",
-              aria: { label: "Sort by #{label.downcase}#{", #{next_dir == "asc" ? "A to Z" : "Z to A"}" if key == "name"}" } do
-        safe_join([label, tag.span(arrow, class: "sort-arrow", "aria-hidden": "true")])
-      end
-    end
-    aria_sort = ->(key) { @sort == key ? (@dir == "asc" ? "ascending" : "descending") : nil }
-  %>
-  <div class="library-table-wrap">
-    <table class="library-table">
-      <thead>
-        <tr>
-          <th scope="col" class="col-type" <%= tag.attributes(aria: { sort: aria_sort.call("type") }) %>><%= sort_header.call("type", "Type") %></th>
-          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("name") }) %>><%= sort_header.call("name", "Chore") %></th>
-          <th scope="col">Category</th>
-          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("role") }) %>><%= sort_header.call("role", "List") %></th>
-          <th scope="col">Schedule</th>
-          <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("added") }) %>><%= sort_header.call("added", "In your chores") %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @rows.each do |row| %>
-          <tr>
-            <td class="col-type"><%= type_icon(row[:type]) %></td>
-            <th scope="row">
-              <%= row[:name] %>
-              <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
-            </th>
-            <td><%= row[:category] || "\u2014" %></td>
-            <td><span class="badge tone--<%= list_color(row[:role]) %>"><%= row[:role] == "parent" ? "Parent" : "Kid" %></span></td>
-            <td><%= row[:frequency].capitalize %></td>
-            <%= render "added_cell", row: row %>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <%# Sort: tap a choice; tap the active one again to reverse it %>
+  <nav class="sort-bar" aria-label="Sort chores">
+    <span class="sort-bar-label">Sort</span>
+    <% { "name" => "Chore A\u2013Z", "type" => "Type", "role" => "List", "added" => "In your chores" }.each do |key, label| %>
+      <% active = @sort == key %>
+      <% next_dir = active && @dir == "asc" ? "desc" : "asc" %>
+      <%= link_to library_path(type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: key, dir: next_dir),
+            class: "sort-chip#{" is-current" if active}", aria: { current: (active ? "true" : nil) },
+            title: (active ? "Tap again to reverse" : nil) do %>
+        <%= label %><% if active %> <span aria-hidden="true"><%= @dir == "asc" ? "\u2191" : "\u2193" %></span><% end %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <ul class="lib-list" aria-label="Chores">
+    <% @rows.each do |row| %>
+      <li class="lib-row">
+        <div class="lib-main">
+          <h3 class="lib-name">
+            <%= type_icon(row[:type]) %>
+            <span><%= row[:name] %></span>
+            <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
+          </h3>
+          <div class="lib-meta">
+            <span class="badge tone--<%= list_color(row[:role]) %>"><%= Chore::LISTS[row[:role]] %></span>
+            <span class="badge badge--plain"><%= row[:frequency].capitalize %></span>
+            <% if row[:category] %><span class="badge badge--plain"><%= row[:category] %></span><% end %>
+          </div>
+        </div>
+        <%= render "added_cell", row: row %>
+      </li>
+    <% end %>
+  </ul>
 <% end %>
