@@ -41,6 +41,9 @@ group :development do
   gem 'listen', '~> 3.3'
   # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
+  # A HerNextStack gem: says hello with a cat when the server starts
+  # (see config/puma.rb). Development only.
+  gem 'ruby_kitty', github: 'hernextstack/ruby_kitty', require: false
 end
 
 group :test do

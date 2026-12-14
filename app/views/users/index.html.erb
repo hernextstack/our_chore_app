@@ -47,12 +47,12 @@
           <%= f.radio_button :points_mode, value %>
           <span class="choice-body">
             <strong><%= label %></strong>
-            <small><%= value == "chore" ? "Library chores are worth different amounts (Make bed 5, Clean the oven 30). Your own chores use the schedule values below." : "Every chore is worth the same for its schedule." %></small>
+            <small><%= value == "chore" ? "Every chore has its own value (Make bed 5, Clean the oven 30). Set any chore's points when you edit it." : "Every chore is worth the same for its schedule." %></small>
           </span>
         </label>
       <% end %>
     </div>
-    <div class="points-schedule">
+    <div class="points-schedule points-schedule--values">
       <% { daily_points: "Daily", weekly_points: "Weekly", monthly_points: "Monthly" }.each do |field, label| %>
         <div>
           <%= f.label field, "#{label} chores", class: "field-label" %>

@@ -544,11 +544,9 @@ h3 { font-size: 1.3rem; flex: 1; }
   font-weight: 600;
   background: color-mix(in srgb, var(--done) 14%, var(--card));
   color: var(--ink);
-  border-left: 4px solid var(--done);
 }
 .flash--alert {
   background: color-mix(in srgb, var(--brand) 12%, var(--card));
-  border-left-color: var(--brand);
 }
 
 /* ---------- Family pages ---------- */
@@ -2119,3 +2117,24 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
   .day-select option:checked, .pick-day option:checked { color: var(--brand); font-weight: 800; }
   .day-select option::checkmark, .pick-day option::checkmark { order: 1; margin-left: auto; content: "\2713"; }
 }
+
+/* ---------- Quote of the day (chore board) ---------- */
+.quote {
+  margin: -8px 0 22px;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--brand) 7%, var(--card));
+}
+.quote-mark { font-size: 1rem; font-style: normal; margin: 0 .15em; }
+.quote blockquote { margin: 0; }
+.quote blockquote p {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink);
+}
+.quote figcaption { margin-top: 4px; font-size: .9rem; font-weight: 700; color: var(--muted); }
+
+/* "Each chore's own points": hide the per-schedule values (they only apply "By schedule") */
+.points-form:has(input[name="family_setting[points_mode]"][value="chore"]:checked) .points-schedule--values { display: none; }

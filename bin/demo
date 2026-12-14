@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#
+# Run a demo copy of the app, with a made-up family and two years of history.
+# Your real data is never touched: the demo has its own database file.
+#
+#   bin/demo           # start the demo at http://localhost:3001
+#   bin/demo --fresh   # rebuild the demo data first (back to a clean demo)
+#
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export DATABASE_URL="sqlite3:storage/demo.sqlite3"
+export SESSION_COOKIE="_chores_demo_session"
+export PORT="${PORT:-3001}"
+
+if [ "${1:-}" = "--fresh" ] || [ ! -f storage/demo.sqlite3 ]; then
+  rm -f storage/demo.sqlite3 storage/demo.sqlite3-shm storage/demo.sqlite3-wal
+  echo "Building the demo family…"
+  bin/rails db:prepare >/dev/null
+  bin/rails demo:load
+fi
+
+exec bin/start

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#
+# Start Our Chore App on this computer.
+#
+#   bin/start            # http://localhost:3000
+#   PORT=4000 bin/start  # use another port
+#
+# Phones and tablets on the same Wi-Fi can use it too: the address to type on
+# them is shown below. Keep this window open while people use the app;
+# press Ctrl-C to stop it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+port="${PORT:-3000}"
+
+ip=""
+if command -v ipconfig >/dev/null 2>&1; then          # macOS
+  ip="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)"
+elif command -v hostname >/dev/null 2>&1; then         # Linux
+  ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+fi
+
+pink=$'\e[38;5;205m'; bold=$'\e[1m'; reset=$'\e[0m'
+printf '\n%s♡ Our Chore App is starting ♡%s\n' "$pink$bold" "$reset"
+printf '  On this computer:      %shttp://localhost:%s%s\n' "$bold" "$port" "$reset"
+[ -n "$ip" ] && printf '  On phones and tablets: %shttp://%s:%s%s  (same Wi-Fi)\n' "$bold" "$ip" "$port" "$reset"
+printf '  Press Ctrl-C to stop.\n\n'
+
+bin/rails db:prepare >/dev/null
+exec bin/rails server -b 0.0.0.0 -p "$port"

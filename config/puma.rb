@@ -41,3 +41,14 @@ pidfile ENV.fetch("PIDFILE") { "tmp/pids/server.pid" }
 
 # Allow puma to be restarted by `rails restart` command.
 plugin :tmp_restart
+
+# Ruby Kitty (https://github.com/hernextstack/ruby_kitty) says hello in the
+# Terminal once the server is ready. Development only; skipped if the gem
+# isn't installed.
+if ENV.fetch("RAILS_ENV", "development") == "development"
+  begin
+    plugin :ruby_kitty
+  rescue LoadError
+    # not installed: no kitty, no problem
+  end
+end

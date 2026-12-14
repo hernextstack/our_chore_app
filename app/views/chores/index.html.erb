@@ -4,6 +4,15 @@
   <p class="lede">Tap a chore when it's done. Tap it again to undo.</p>
 </header>
 
+<% if (quote = Quote.of_the_day) %>
+  <figure class="quote">
+    <blockquote>
+      <p><span class="quote-mark" aria-hidden="true">&#10024;</span> <%= quote.text %> <span class="quote-mark" aria-hidden="true">&#10024;</span></p>
+    </blockquote>
+    <% if quote.by %><figcaption>&mdash; <%= quote.by %></figcaption><% end %>
+  </figure>
+<% end %>
+
 <%= render "whos_here" %>
 
 <%= render "board" %>

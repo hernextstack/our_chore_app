@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+#
+# Put Our Chore App online with Fly.io (https://fly.io).
+#
+#   bin/fly-setup
+#
+# It walks you through everything, and is safe to run again: steps that are
+# already done are skipped. Run it again any time to deploy your latest changes.
+#
+#   1. Installs the Fly command-line tool (flyctl) if needed
+#   2. Signs you in to Fly (or helps you make an account)
+#   3. Picks a name and region for your app (saved in fly.toml)
+#   4. Creates the app, its 1 GB disk for the database, and a secret key
+#   5. Builds and launches it on one small machine
+#
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+bold=$'\e[1m'; pink=$'\e[38;5;205m'; dim=$'\e[2m'; reset=$'\e[0m'
+step() { printf '\n%s♡ %s%s\n' "$pink$bold" "$1" "$reset"; }
+say()  { printf '  %s\n' "$1"; }
+ask()  { # ask "Question" default -> prints the answer (or the default)
+  local answer
+  read -r -p "  $1 ${dim}[$2]${reset} " answer </dev/tty
+  printf '%s' "${answer:-$2}"
+}
+die()  { printf '\n  %sStopped:%s %s\n\n' "$bold" "$reset" "$1" >&2; exit 1; }
+
+printf '\n%sOur Chore App → Fly.io%s\n' "$pink$bold" "$reset"
+say "A free-to-start home on the internet for your family's chore chart."
+
+# ---- 1. The Fly tool ------------------------------------------------------
+step "Checking for the Fly tool"
+if command -v fly >/dev/null 2>&1; then
+  FLY=fly
+elif command -v flyctl >/dev/null 2>&1; then
+  FLY=flyctl
+elif [ -x "$HOME/.fly/bin/flyctl" ]; then
+  FLY="$HOME/.fly/bin/flyctl"
+else
+  say "The Fly tool isn't installed yet. Installing it now…"
+  if command -v brew >/dev/null 2>&1; then
+    brew install flyctl
+    FLY=fly
+  else
+    curl -fsSL https://fly.io/install.sh | sh
+    FLY="$HOME/.fly/bin/flyctl"
+  fi
+fi
+say "Using $("$FLY" version 2>/dev/null | head -1)"
+
+# ---- 2. Sign in -----------------------------------------------------------
+step "Signing in to Fly"
+if "$FLY" auth whoami >/dev/null 2>&1; then
+  say "Signed in as $("$FLY" auth whoami 2>/dev/null)."
+else
+  have=$(ask "Do you already have a Fly.io account? (y/n)" "n")
+  case "$have" in
+    y|Y|yes|Yes) "$FLY" auth login ;;
+    *) say "Let's make one. Fly asks for a credit card; small apps like this one"
+       say "usually fit in the free allowance (see https://fly.io/pricing)."
+       "$FLY" auth signup ;;
+  esac
+  "$FLY" auth whoami >/dev/null 2>&1 || die "Not signed in. Run bin/fly-setup again when you're ready."
+fi
+
+# ---- 3. Name and region ---------------------------------------------------
+step "Naming your app"
+current_app=$(sed -n "s/^app *= *['\"]\(.*\)['\"].*/\1/p" fly.toml | head -1)
+current_region=$(sed -n "s/^primary_region *= *['\"]\(.*\)['\"].*/\1/p" fly.toml | head -1)
+
+if [ -n "$current_app" ] && "$FLY" status -a "$current_app" >/dev/null 2>&1; then
+  default_app=$current_app   # it's already yours: keep it
+  say "fly.toml already points at your app ${bold}$current_app${reset}."
+else
+  default_app="our-chores-$(openssl rand -hex 3)"
+  say "Pick a name. It becomes your web address: https://<name>.fly.dev"
+  say "Use lowercase letters, numbers and dashes."
+fi
+app=$(ask "App name:" "$default_app")
+printf '%s' "$app" | grep -Eq '^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$' \
+  || die "\"$app\" won't work as a name. Use lowercase letters, numbers and dashes."
+
+say "Pick the region closest to you (for example dfw Dallas, ord Chicago,"
+say "iad Virginia, sjc California, lhr London). All of them: fly platform regions"
+region=$(ask "Region:" "${current_region:-dfw}")
+
+# Save both in fly.toml so every later command uses them.
+sed -i.bak -e "s/^app *=.*/app = '$app'/" -e "s/^primary_region *=.*/primary_region = '$region'/" fly.toml
+rm -f fly.toml.bak
+say "Saved to fly.toml."
+
+# ---- 4. App, disk, secret key ---------------------------------------------
+step "Setting up the app on Fly"
+if "$FLY" status -a "$app" >/dev/null 2>&1; then
+  say "App $app already exists. Skipping."
+else
+  "$FLY" apps create "$app" || die "Couldn't create \"$app\". The name may be taken: run bin/fly-setup again and pick another."
+fi
+
+if "$FLY" volumes list -a "$app" --json 2>/dev/null | grep -Eiq '"name": *"data"'; then
+  say "The database disk already exists. Skipping."
+else
+  say "Creating a 1 GB disk to hold your family's data…"
+  "$FLY" volumes create data --region "$region" --size 1 --yes -a "$app"
+fi
+
+secrets=$("$FLY" secrets list -a "$app" --json 2>/dev/null || true)
+if printf '%s' "$secrets" | grep -Eiq '"name": *"SECRET_KEY_BASE"'; then
+  say "Secret key already set. Skipping."
+else
+  say "Making a secret key (it protects sign-ins and PINs)…"
+  "$FLY" secrets set "SECRET_KEY_BASE=$(openssl rand -hex 64)" --stage -a "$app" >/dev/null
+fi
+
+if printf '%s' "$secrets" | grep -Eiq '"name": *"DATABASE_URL"'; then
+  say ""
+  say "${bold}Heads up:${reset} this app has a DATABASE_URL secret (an older, separate database)."
+  say "This version keeps everything in a SQLite file on the disk instead, and"
+  say "DATABASE_URL would override that. Copy any data you need from it first."
+  remove=$(ask "Remove DATABASE_URL now? (y/n)" "n")
+  case "$remove" in
+    y|Y|yes|Yes) "$FLY" secrets unset DATABASE_URL --stage -a "$app" ;;
+    *) die "Left DATABASE_URL in place. Remove it with: fly secrets unset DATABASE_URL -a $app" ;;
+  esac
+fi
+
+# ---- 5. Launch ------------------------------------------------------------
+step "Building and launching (this takes a few minutes the first time)"
+# One machine only: the database is a single file on a single disk.
+"$FLY" deploy -a "$app" --ha=false
+
+url="https://$app.fly.dev"
+printf '\n%s♡ Your chore app is online! ♡%s\n\n' "$pink$bold" "$reset"
+say "Open it:        $url"
+say "Deploy changes: bin/fly-setup   (or: fly deploy)"
+say "Back up data:   fly ssh sftp get /rails/storage/production.sqlite3 chores-backup.sqlite3"
+say ""
+say "The welcome screen will help you add your family."
+printf '\n'
