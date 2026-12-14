@@ -1,12 +1,11 @@
-# The theme picker in the footer. The choice is saved in a cookie, so each
-# device remembers its own theme.
+# The theme picker at the top of every page. The choice is saved in a cookie,
+# so each device remembers its own theme.
 class ThemesController < ApplicationController
-  # Each theme (other than Auto) has a matching block in chores.css.
+  # Each theme has a matching block of colors at the top of chores.css.
   THEMES = {
-    "auto"  => "Auto",   # follow the device's light/dark setting
+    "girly" => "Girly",
     "light" => "Light",
-    "dark"  => "Dark",
-    "girly" => "Girly"
+    "dark"  => "Dark"
   }.freeze
 
   # What everyone sees until they pick a theme. Change it to any key above.

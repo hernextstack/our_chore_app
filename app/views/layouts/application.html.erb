@@ -5,12 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Our Chores</title>
     <link rel="icon" href="/icon.svg?v=1" type="image/svg+xml">
-    <% if current_theme %>
-      <meta name="theme-color" content="<%= { "light" => "#FBF6EF", "dark" => "#1C1816", "girly" => "#FFF1F6" }.fetch(current_theme, "#FBF6EF") %>">
-    <% else %>
-      <meta name="theme-color" content="#FBF6EF" media="(prefers-color-scheme: light)">
-      <meta name="theme-color" content="#1C1816" media="(prefers-color-scheme: dark)">
-    <% end %>
+    <meta name="theme-color" content="<%= { "light" => "#FBF6EF", "dark" => "#1C1816", "girly" => "#FFF1F6" }.fetch(current_theme, "#FFF1F6") %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -26,7 +21,7 @@
     <main class="shell">
       <header class="site-header">
         <div class="theme-picker" role="group" aria-label="Theme">
-          <% picked = current_theme || "auto" %>
+          <% picked = current_theme %>
           <% ThemesController::THEMES.each do |key, label| %>
             <%# data-turbo=false: a full reload so the new theme applies to the whole page %>
             <%= button_to theme_path(theme: key), method: :patch,

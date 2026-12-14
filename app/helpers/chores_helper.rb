@@ -21,6 +21,12 @@ module ChoresHelper
     end
   end
 
+  # A short date like "Sun, Dec 13" (with the year if it isn't this year).
+  def short_date(time)
+    date = time.in_time_zone.to_date
+    date.year == Date.current.year ? date.strftime("%a, %b %-d") : date.strftime("%a, %b %-d, %Y")
+  end
+
   # Why the chore buttons on a list can't be tapped right now (or nil if they can).
   def list_locked_reason(role)
     if current_user.nil?

@@ -10,13 +10,11 @@ class ApplicationController < ActionController::Base
     @current_user = User.active.find_by(id: session[:user_id])
   end
 
-  # The theme for this device: "light", "dark" or "girly", or nil for Auto
-  # (follow the device's own light/dark setting). Devices that haven't picked
-  # anything get ThemesController::DEFAULT_THEME.
+  # The theme for this device: "girly", "light" or "dark". Devices that
+  # haven't picked one get ThemesController::DEFAULT_THEME.
   def current_theme
-    theme = cookies[:theme].presence
-    theme = ThemesController::DEFAULT_THEME unless ThemesController::THEMES.key?(theme)
-    theme unless theme == "auto"
+    theme = cookies[:theme]
+    ThemesController::THEMES.key?(theme) ? theme : ThemesController::DEFAULT_THEME
   end
 
   # Parents can manage the family. On a brand-new install with no parent yet,

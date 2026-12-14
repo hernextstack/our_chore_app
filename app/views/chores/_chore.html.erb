@@ -18,7 +18,7 @@
     <% if done %>
       <span class="chore-by">Done by <%= chore.completed_by.name %></span>
     <% elsif last %>
-      <span class="chore-last">Last done <%= friendly_day(last.completed_at) %> by <%= last.user.name %></span>
+      <span class="chore-last">Last done by <%= last.user.name %> on <%= short_date(last.completed_at) %></span>
     <% end %>
   </span>
 <% end %>

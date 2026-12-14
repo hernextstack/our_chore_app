@@ -2,15 +2,15 @@
    Our Chores: the whole look of the app lives in this one file.
 
    THEMES. Each theme is one block of colors below:
-     - Light : :root                      (the default)
-     - Dark  : [data-theme="dark"], and "Auto" when the device is in dark mode
-     - Girly : [data-theme="girly"]
-   The theme picker in the footer sets data-theme on <html>.
+     - Light : :root                      (also the base the others build on)
+     - Dark  : [data-theme="dark"]
+     - Girly : [data-theme="girly"]       (the default; see themes_controller.rb)
+   The theme picker at the top of the page sets data-theme on <html>.
    Want a new theme? Copy a block, give it a new name, change the colors,
    and add the name to THEMES in app/controllers/themes_controller.rb.
    ========================================================================== */
 
-/* ---------- Light (default) ---------- */
+/* ---------- Light ---------- */
 :root {
   --bg: #FBF6EF;
   --card: #FFFFFF;
@@ -64,31 +64,6 @@
   --viz-grid: #3A322D;
 
   color-scheme: dark;
-}
-
-/* "Auto" (no theme picked): follow the device's light/dark setting */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #1C1816;
-    --card: #27211E;
-    --ink: #F3ECE4;
-    --muted: #A99C91;
-    --line: #3A322D;
-    --brand: #E88B73;
-    --brand-2: #E9A15B;
-    --done: #7DBF8F;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -12px rgba(0, 0, 0, .5);
-    --page-glow: none;
-
-    --c-coral: #EE8A72;  --c-sage: #84BC95;  --c-lavender: #AE9CEB;  --c-sky: #74B5E0;
-    --c-honey: #E3B04D;  --c-rose: #E486A3;  --c-teal: #62C4BB;      --c-plum: #D28CC8;
-
-    --viz-accent: #DC7A60;
-    --viz-muted: #7E726A;
-    --viz-grid: #3A322D;
-
-    color-scheme: dark;
-  }
 }
 
 /* ---------- Girly ---------- */
@@ -1304,7 +1279,6 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 .theme-dot--light { background: linear-gradient(135deg, #FBF6EF 50%, #C8553D 50%); }
 .theme-dot--dark  { background: linear-gradient(135deg, #27211E 50%, #E88B73 50%); }
 .theme-dot--girly { background: linear-gradient(135deg, #FFD6E8 50%, #D1357F 50%); }
-.theme-dot--auto  { background: linear-gradient(135deg, #FBF6EF 50%, #27211E 50%); }
 
 /* Top menu icons */
 .nav-link { display: inline-flex; align-items: center; gap: 6px; }

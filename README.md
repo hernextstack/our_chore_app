@@ -34,7 +34,7 @@ Chore apps often cost $5–10 a month. This one is free, and the code is yours t
 
 ![The dashboard](docs/screenshots/dashboard.png)
 
-It also works on phones and tablets (great on a fridge tablet), and comes with **Girly (the default), Light and Dark themes**, plus **Auto** to follow your device. Pick one at the bottom of any page.
+It also works on phones and tablets (great on a fridge tablet), and comes with **Girly (the default), Light and Dark themes**. Pick one at the top of any page.
 
 ## Run it on your computer
 
