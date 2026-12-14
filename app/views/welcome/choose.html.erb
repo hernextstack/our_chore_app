@@ -1,0 +1,16 @@
+<div class="welcome">
+  <%= link_to "← Back", welcome_more_path, class: "back" %>
+  <p class="eyebrow">Welcome &middot; Add someone</p>
+  <h1>Is this person a parent or a kid?</h1>
+
+  <div class="role-cards">
+    <%= link_to welcome_person_path(role: "parent"), class: "role-card tone--honey" do %>
+      <strong>A parent</strong>
+      <span>Sees the Parent list and can manage the family</span>
+    <% end %>
+    <%= link_to welcome_person_path(role: "kid"), class: "role-card tone--sky" do %>
+      <strong>A kid</strong>
+      <span>Sees the Kid list and checks off their chores</span>
+    <% end %>
+  </div>
+</div>

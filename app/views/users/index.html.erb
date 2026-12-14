@@ -1,0 +1,71 @@
+<header class="page-head">
+  <h1>Your family</h1>
+  <p class="lede">Add the people who share the chores. Parents see the Parent list and kids see the Kid list.</p>
+</header>
+
+<% if @users.any? %>
+  <ul class="family">
+    <% @users.each do |user| %>
+      <li class="family-row tone--<%= user.color %>">
+        <%= avatar_tag(user) %>
+        <div class="family-info">
+          <strong><%= user.name %></strong>
+          <small>
+            <%= user.role_label %> &middot;
+            <%= pluralize(@done_counts[user.id].to_i, "chore") %> done so far
+          </small>
+        </div>
+        <div class="row-actions">
+          <%= link_to icon(:edit), edit_user_path(user), class: "icon-btn",
+                aria: { label: "Edit #{user.name}" }, title: "Edit" %>
+          <button type="button" class="icon-btn icon-btn--danger"
+                  aria-label="Remove <%= user.name %>" title="Archive or delete"
+                  onclick="document.getElementById('remove-user-<%= user.id %>').showModal()">
+            <%= icon(:trash) %>
+          </button>
+        </div>
+        <%= render "remove_dialog", user: user, history_count: @done_counts[user.id].to_i %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty">Nobody here yet. Start by adding a parent.</p>
+<% end %>
+
+<div class="form-actions">
+  <%= link_to "+ Add a person", new_user_path, class: "btn-primary" %>
+</div>
+
+<% if @archived_users.any? %>
+  <section class="archived" aria-labelledby="archived-title">
+    <h2 id="archived-title">Archived</h2>
+    <p class="lede">Hidden from the chore board. Their chore history is kept.</p>
+    <ul class="family">
+      <% @archived_users.each do |user| %>
+        <li class="family-row is-archived tone--<%= user.color %>">
+          <%= avatar_tag(user) %>
+          <div class="family-info">
+            <strong><%= user.name %></strong>
+            <small>
+              <%= user.role_label %> &middot;
+              archived <%= friendly_day(user.archived_at) %> &middot;
+              <%= pluralize(@done_counts[user.id].to_i, "chore") %> in history
+            </small>
+          </div>
+          <div class="row-actions">
+            <%= button_to restore_user_path(user), method: :patch, class: "icon-btn",
+                  aria: { label: "Restore #{user.name}" }, title: "Restore" do %>
+              <%= icon(:restore) %>
+            <% end %>
+            <button type="button" class="icon-btn icon-btn--danger"
+                    aria-label="Delete <%= user.name %>" title="Delete"
+                    onclick="document.getElementById('remove-user-<%= user.id %>').showModal()">
+              <%= icon(:trash) %>
+            </button>
+          </div>
+          <%= render "remove_dialog", user: user, history_count: @done_counts[user.id].to_i %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

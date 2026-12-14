@@ -1,0 +1,129 @@
+<%# locals: (user:, submit_label:, url: nil, role_locked: false, cancel_path: nil) %>
+<%#
+  The add/edit-a-person form, used on the Family pages and in the welcome flow.
+  role_locked: true shows the role as a fixed badge instead of a choice.
+%>
+<%= form_with model: user, url: url || (user.persisted? ? user_path(user) : users_path),
+      class: "form-card", data: { person_form: true } do |f| %>
+  <% if user.errors.any? %>
+    <div class="form-errors" role="alert">
+      <p>Please fix this:</p>
+      <ul>
+        <% user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="preview tone--<%= user.color %>" data-preview aria-hidden="true">
+    <span class="avatar<%= " avatar--emoji" if user.avatar.present? %>" data-preview-avatar>
+      <%= user.avatar.presence || (user.name.present? ? user.initial : "?") %>
+    </span>
+    <span class="who-name">
+      <span data-preview-name><%= user.name.presence || "Name" %></span>
+      <small data-preview-role><%= user.role_label %></small>
+    </span>
+  </div>
+
+  <div class="field">
+    <%= f.label :name, class: "field-label" %>
+    <%= f.text_field :name, class: "input", required: true, maxlength: 40,
+          autocomplete: "off", placeholder: "e.g. Aurora", autofocus: user.new_record?,
+          data: { preview_source: "name" } %>
+  </div>
+
+  <% if role_locked %>
+    <div class="field">
+      <span class="field-label">Role</span>
+      <span class="role-badge"><%= user.role_label %></span>
+      <%= f.hidden_field :role %>
+    </div>
+  <% else %>
+    <fieldset class="field">
+      <legend class="field-label">Role</legend>
+      <div class="choices">
+        <% User::ROLES.each do |value, label| %>
+          <label class="choice">
+            <%= f.radio_button :role, value, data: { preview_source: "role", label: label } %>
+            <span class="choice-body">
+              <strong><%= label %></strong>
+              <small>
+                <%= value == "parent" ? "Sees the Parent list and can manage the family" : "Sees the Kid list" %>
+              </small>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <fieldset class="field">
+    <legend class="field-label">Color</legend>
+    <div class="swatches">
+      <% User::COLORS.each do |color| %>
+        <label class="swatch tone--<%= color %>">
+          <%= f.radio_button :color, color, class: "visually-hidden", data: { preview_source: "color" } %>
+          <span class="swatch-dot" aria-hidden="true"></span>
+          <span class="swatch-name"><%= color.capitalize %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend class="field-label">Avatar</legend>
+    <div class="avatars tone--<%= user.color %>" data-avatar-grid>
+      <label class="avatar-pick" title="First letter of their name">
+        <%= f.radio_button :avatar, "", checked: user.avatar.blank?, class: "visually-hidden",
+              data: { preview_source: "avatar" }, aria: { label: "First letter of their name" } %>
+        <span class="avatar-pick-face avatar-pick-letter" data-letter-option>
+          <%= user.name.present? ? user.initial : "A" %>
+        </span>
+      </label>
+      <% User::AVATARS.each do |emoji| %>
+        <label class="avatar-pick">
+          <%= f.radio_button :avatar, emoji, class: "visually-hidden", data: { preview_source: "avatar" } %>
+          <span class="avatar-pick-face" aria-hidden="true"><%= emoji %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <%= f.submit submit_label, class: "btn-primary" %>
+    <% if cancel_path %>
+      <%= link_to "Cancel", cancel_path, class: "btn-reset" %>
+    <% end %>
+  </div>
+<% end %>
+
+<script>
+  // Live preview of the person's chip while you type and pick.
+  (() => {
+    const form = document.querySelector("[data-person-form]");
+    if (!form) return;
+    const preview = form.querySelector("[data-preview]");
+    const avatarEl = form.querySelector("[data-preview-avatar]");
+    const grid = form.querySelector("[data-avatar-grid]");
+    const update = () => {
+      const name = form.querySelector('[data-preview-source="name"]').value.trim();
+      const role = form.querySelector('[data-preview-source="role"]:checked');
+      const color = form.querySelector('[data-preview-source="color"]:checked');
+      const avatar = form.querySelector('[data-preview-source="avatar"]:checked');
+      const letter = name ? name[0].toUpperCase() : "?";
+      const emoji = avatar ? avatar.value : "";
+      form.querySelector("[data-preview-name]").textContent = name || "Name";
+      form.querySelector("[data-letter-option]").textContent = name ? letter : "A";
+      avatarEl.textContent = emoji || letter;
+      avatarEl.classList.toggle("avatar--emoji", !!emoji);
+      if (role) form.querySelector("[data-preview-role]").textContent = role.dataset.label;
+      if (color) {
+        preview.className = "preview tone--" + color.value;
+        grid.className = "avatars tone--" + color.value;
+      }
+    };
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+  })();
+</script>

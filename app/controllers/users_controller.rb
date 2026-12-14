@@ -1,0 +1,101 @@
+# The "Family" page: add people, change their name, role and color, and
+# archive, restore or delete them.
+class UsersController < ApplicationController
+  before_action :require_parent
+  before_action :set_user, only: [:edit, :update, :destroy, :archive, :restore]
+
+  def index
+    @users = User.active.to_a
+    @archived_users = User.archived.to_a
+    @done_counts = ChoreCompletion.group(:user_id).count
+  end
+
+  def new
+    @user = User.new(role: User.active.exists?(role: "parent") ? "child" : "parent", color: User.next_color)
+  end
+
+  def create
+    @user = User.new(user_params)
+    @user.position = User.next_position
+
+    if @user.save
+      # Setting up for the first time? The first parent is picked automatically.
+      session[:user_id] = @user.id if current_user.nil? && @user.parent?
+      redirect_to users_path, notice: "#{@user.name} was added."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+    @history_count = @user.chore_completions.count
+  end
+
+  def update
+    if @user.update(user_params)
+      redirect_to users_path, notice: "#{@user.name} was saved.", status: :see_other
+    else
+      @history_count = @user.chore_completions.count
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  # Archive: hide from the chore board and "Who's here?", keep their history.
+  def archive
+    return if refuse_only_parent("archived")
+
+    @user.archive!
+    leave_family_page("#{@user.name} was archived. Their chore history is kept.")
+  end
+
+  def restore
+    @user.restore!
+    redirect_to users_path, notice: "#{@user.name} is back on the chore board.", status: :see_other
+  end
+
+  # Delete: remove the person and ALL of their chore history for good.
+  # (`dependent: :destroy` on User, plus ON DELETE CASCADE in Postgres.)
+  def destroy
+    return if refuse_only_parent("deleted")
+
+    @user.destroy!
+    leave_family_page("#{@user.name} was deleted, along with their chore history.")
+  end
+
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    params.require(:user).permit(:name, :role, :color, :avatar)
+  end
+
+  def require_parent
+    return if can_manage_family?
+
+    redirect_to root_path,
+                alert: "Only parents can manage the family. Pick a parent under “Who's checking things off?” first."
+  end
+
+  # The family always needs one active parent who can manage it.
+  def refuse_only_parent(action)
+    return false unless @user.only_parent?
+
+    redirect_to users_path, status: :see_other,
+                alert: "#{@user.name} is the only parent and can't be #{action}. Add another parent first."
+    true
+  end
+
+  # If you archived or deleted yourself, "Who's here?" is cleared and you go
+  # back to the chores page; otherwise back to the family list.
+  def leave_family_page(message)
+    if @user.id == session[:user_id]
+      session.delete(:user_id)
+      redirect_to root_path, notice: message, status: :see_other
+    else
+      redirect_to users_path, notice: message, status: :see_other
+    end
+  end
+end

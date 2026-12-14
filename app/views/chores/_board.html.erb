@@ -1,0 +1,88 @@
+<%= turbo_frame_tag "board", data: { turbo_action: "advance" } do %>
+  <nav class="tabs" aria-label="Chore schedule">
+    <% @board.each do |frequency, lists| %>
+      <% tab_chores = lists.values.flatten %>
+      <% active = frequency == @period %>
+      <%= link_to root_path(period: frequency),
+            class: "tab#{" is-active" if active}",
+            aria: { current: (active ? "page" : nil) } do %>
+        <span class="tab-label"><%= Chore::FREQUENCIES[frequency] %></span>
+        <span class="tab-count"><%= tab_chores.count(&:done?) %>/<%= tab_chores.size %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% @board.slice(@period).each do |frequency, lists| %>
+    <% section_chores = lists.values.flatten %>
+
+    <section class="period" aria-labelledby="period-<%= frequency %>">
+      <h2 id="period-<%= frequency %>" class="visually-hidden"><%= Chore::FREQUENCIES[frequency] %></h2>
+
+      <% if section_chores.empty? %>
+        <p class="empty">No <%= frequency %> chores yet.</p>
+      <% else %>
+
+      <div class="period-head">
+        <div>
+          <p class="period-meta">
+            <strong><%= section_chores.count(&:done?) %> of <%= section_chores.size %></strong> done
+          </p>
+        </div>
+        <% if current_user&.parent? %>
+          <%= button_to "Start fresh",
+                reset_chores_path(frequency: frequency),
+                method: :patch,
+                class: "btn-reset",
+                form: { data: { turbo_confirm: "Uncheck every #{frequency} chore, for parents and kids, and start fresh? (Your history is kept.)" } } %>
+        <% end %>
+      </div>
+
+      <div class="bar" role="progressbar" aria-label="<%= Chore::FREQUENCIES[frequency] %> progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= percent_done(section_chores) %>">
+        <span style="width: <%= percent_done(section_chores) %>%"></span>
+      </div>
+
+      <div class="lists<%= " is-single" if lists.size == 1 %>">
+        <% lists.each do |role, chores| %>
+          <% next if chores.empty? %>
+          <% complete = chores.all?(&:done?) %>
+          <% locked = list_locked_reason(role) %>
+
+          <article class="card tone--<%= list_color(role) %><%= " is-complete" if complete %>">
+            <header class="card-head">
+              <h3><%= Chore::LISTS[role] %></h3>
+              <span class="count"><%= chores.count(&:done?) %>/<%= chores.size %></span>
+            </header>
+
+            <% if locked %>
+              <p class="card-note"><%= locked %></p>
+            <% end %>
+
+            <ul class="chore-list">
+              <% chores.each do |chore| %>
+                <li><%= render chore, locked: locked %></li>
+              <% end %>
+            </ul>
+
+            <% done_by = chores.filter_map(&:completed_by).tally %>
+            <% if role == "child" && done_by.any? %>
+              <ul class="tally" aria-label="Chores done by each kid">
+                <% done_by.sort_by { |user, _| @users.index(user).to_i }.each do |user, count| %>
+                  <li class="tone--<%= user.color %>">
+                    <%= avatar_tag(user, size: :sm) %>
+                    <%= user.name %> <strong><%= count %></strong>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+
+            <% if complete %>
+              <p class="cheer">All done. Nice work!</p>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

@@ -1,0 +1,10 @@
+<div class="welcome">
+  <p class="eyebrow">Welcome &middot; Step 1</p>
+  <h1>Let's start with you</h1>
+  <p class="lede">
+    You'll be a <strong>parent</strong>, so you can add your family and manage the chores.
+    Pick a color and an avatar to make it yours.
+  </p>
+
+  <%= render "users/form", user: @user, submit_label: "Continue", url: welcome_path, role_locked: true %>
+</div>

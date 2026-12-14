@@ -1,0 +1,8 @@
+<div class="welcome">
+  <%= link_to "← Back", welcome_add_path, class: "back" %>
+  <p class="eyebrow">Welcome &middot; Add someone</p>
+  <h1>Add a <%= @user.parent? ? "parent" : "kid" %></h1>
+
+  <%= render "users/form", user: @user, submit_label: "Add #{@user.parent? ? "parent" : "kid"}",
+        url: welcome_person_path(role: params[:role]), role_locked: true, cancel_path: welcome_more_path %>
+</div>

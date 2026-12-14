@@ -1,0 +1,32 @@
+module ChoresHelper
+  # Colors for the two lists. (Each person's color is saved on them; see
+  # User::COLORS.)
+  LIST_COLORS = { "parent" => "honey", "child" => "sky" }.freeze
+
+  def list_color(role)
+    LIST_COLORS.fetch(role)
+  end
+
+  def percent_done(chores)
+    return 0 if chores.empty?
+    (chores.count(&:done?) * 100.0 / chores.size).round
+  end
+
+  # "today", "yesterday", or a short date like "Sat, Dec 12".
+  def friendly_day(time)
+    date = time.in_time_zone.to_date
+    if date == Date.current then "today"
+    elsif date == Date.yesterday then "yesterday"
+    else date.strftime("%a, %b %-d")
+    end
+  end
+
+  # Why the chore buttons on a list can't be tapped right now (or nil if they can).
+  def list_locked_reason(role)
+    if current_user.nil?
+      "Pick who you are above to start checking things off."
+    elsif !current_user.parent? && current_user.role != role
+      "Only parents can check these off."
+    end
+  end
+end

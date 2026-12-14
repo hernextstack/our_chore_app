@@ -1,0 +1,47 @@
+<%# locals: (user:, history_count:) %>
+<%# The pop-up that opens from a person's trash-can button. %>
+<% dialog_id = "remove-user-#{user.id}" %>
+<% chores_text = pluralize(history_count, "completed chore") %>
+<dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title"
+        data-turbo-temporary onclick="if (event.target === this) this.close()">
+  <div class="modal-body">
+    <h2 id="<%= dialog_id %>-title">Remove <%= user.name %>?</h2>
+
+    <% if user.only_parent? %>
+      <p class="modal-lede">
+        <%= user.name %> is the only parent, so they can't be archived or deleted.
+        Add another parent first.
+      </p>
+      <form method="dialog" class="modal-actions">
+        <button class="btn-primary">OK</button>
+      </form>
+    <% else %>
+      <div class="modal-options">
+        <% unless user.archived? %>
+          <div class="modal-option">
+            <h3><%= icon(:archive) %> Archive</h3>
+            <p>
+              Hide <%= user.name %> from the chore board and "Who's here?".
+              Their history (<%= chores_text %>) is kept, and you can restore them any time.
+            </p>
+            <%= button_to "Archive #{user.name}", archive_user_path(user), method: :patch, class: "btn-primary" %>
+          </div>
+        <% end %>
+
+        <div class="modal-option modal-option--danger">
+          <h3><%= icon(:trash) %> Delete for good</h3>
+          <p>
+            Delete <%= user.name %> and erase
+            <%= history_count.positive? ? "all #{chores_text}" : "everything" %> from the history.
+            <strong>This can't be undone.</strong>
+          </p>
+          <%= button_to "Delete #{user.name}", user_path(user), method: :delete, class: "btn-danger" %>
+        </div>
+      </div>
+
+      <form method="dialog" class="modal-actions">
+        <button class="btn-reset">Cancel</button>
+      </form>
+    <% end %>
+  </div>
+</dialog>

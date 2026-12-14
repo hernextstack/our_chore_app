@@ -1,0 +1,15 @@
+<header class="masthead">
+  <p class="eyebrow" data-today>&nbsp;</p>
+  <h1>Our chores</h1>
+  <p class="lede">Tap a chore when it's done. Tap it again to undo.</p>
+</header>
+
+<%= render "whos_here" %>
+
+<%= render "board" %>
+
+<script>
+  // Show today's date in the visitor's own time zone.
+  document.querySelector("[data-today]").textContent =
+    new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+</script>

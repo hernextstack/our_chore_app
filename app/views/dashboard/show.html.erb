@@ -1,0 +1,131 @@
+<header class="page-head">
+  <h1>Dashboard</h1>
+  <p class="lede">How your family's chores add up. Hover or tap a bar for details.</p>
+</header>
+
+<% if @total.zero? %>
+  <p class="empty">No chores have been checked off yet. Once people start, the graphs will show up here.</p>
+<% else %>
+  <div class="dash">
+
+    <%# ---------- Chores per month ---------- %>
+    <% month_max = @by_month.map { _1[:total] }.max %>
+    <% axis_top, ticks = nice_ticks(month_max) %>
+    <% busiest = @by_month.max_by { [_1[:total], _1[:month]] } %>
+    <section class="chart-card chart-card--wide" aria-labelledby="chart-months">
+      <h2 id="chart-months">Chores done each month</h2>
+      <p class="chart-sub">
+        Last 12 months. Busiest: <strong><%= busiest[:month].strftime("%B %Y") %></strong>
+        with <%= pluralize(busiest[:total], "chore") %>.
+      </p>
+
+      <div class="cols-chart">
+        <div class="cols-grid" aria-hidden="true">
+          <% ticks.reverse_each do |tick| %>
+            <div class="cols-gridline" style="bottom: <%= (tick * 100.0 / axis_top).round(2) %>%">
+              <span><%= number_with_delimiter(tick) %></span>
+            </div>
+          <% end %>
+        </div>
+
+        <ol class="cols" aria-label="Chores done each month">
+          <% @by_month.each do |m| %>
+            <% is_busiest = m.equal?(busiest) && m[:total].positive? %>
+            <% height = (m[:total] * 100.0 / axis_top).round(2) %>
+            <li class="col<%= " is-busiest" if is_busiest %>" tabindex="0"
+                aria-label="<%= m[:month].strftime("%B %Y") %>: <%= pluralize(m[:total], "chore") %><%= ", the busiest month" if is_busiest %>">
+              <div class="col-plot">
+                <% if is_busiest %>
+                  <span class="col-cap" style="bottom: <%= height %>%">Busiest &middot; <%= m[:total] %></span>
+                <% end %>
+                <span class="col-fill" style="height: <%= height %>%"></span>
+              </div>
+              <span class="col-label">
+                <span class="m-long"><%= m[:month].strftime("%b") %></span><span class="m-short" aria-hidden="true"><%= m[:month].strftime("%b")[0] %></span><% if m[:month].month == 1 || m.equal?(@by_month.first) %><small><%= m[:month].year %></small><% end %>
+              </span>
+
+              <span class="viz-tip" role="tooltip">
+                <strong><%= pluralize(m[:total], "chore") %></strong>
+                <span class="viz-tip-title"><%= m[:month].strftime("%B %Y") %></span>
+                <% m[:by_person].sort_by { |id, n| [-n, @people[id]&.position.to_i] }.each do |user_id, count| %>
+                  <% person = @people[user_id] %>
+                  <span class="viz-tip-row">
+                    <span class="viz-key tone--<%= person&.color || "coral" %>" aria-hidden="true"></span>
+                    <%= person&.name || "Someone" %> <b><%= count %></b>
+                  </span>
+                <% end %>
+              </span>
+            </li>
+          <% end %>
+        </ol>
+      </div>
+    </section>
+
+    <%# ---------- Most-done chores ---------- %>
+    <section class="chart-card" aria-labelledby="chart-chores">
+      <h2 id="chart-chores">Most-done chores</h2>
+      <p class="chart-sub">Times each chore has been checked off, all time, by schedule.</p>
+
+      <% @by_chore.each do |group| %>
+      <% chore_max = group[:rows].first&.last.to_i %>
+      <h3 class="chart-group" id="chores-<%= group[:frequency] %>">
+        <%= group[:frequency].capitalize %>
+        <% if group[:more].positive? %><small>top <%= group[:rows].size %></small><% end %>
+      </h3>
+      <ol class="hbars" aria-labelledby="chores-<%= group[:frequency] %>">
+        <% group[:rows].each do |chore, count| %>
+          <li class="hbar" tabindex="0"
+              aria-label="<%= chore.name.upcase_first %> (<%= chore.frequency %>, <%= Chore::LISTS[chore.role] %>): done <%= pluralize(count, "time") %>">
+            <span class="hbar-label">
+              <%= chore.name.upcase_first %>
+              <small><%= Chore::LISTS[chore.role] %></small>
+            </span>
+            <span class="hbar-track">
+              <span class="hbar-fill" style="width: <%= bar_percent(count, chore_max) %>%"></span>
+              <span class="hbar-value"><%= count %></span>
+            </span>
+            <span class="viz-tip" role="tooltip">
+              <strong><%= pluralize(count, "time") %></strong>
+              <span class="viz-tip-title"><%= chore.name.upcase_first %>, <%= Chore::FREQUENCIES[chore.frequency].downcase %> chore</span>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+      <% end %>
+    </section>
+
+    <%# ---------- Who does the most ---------- %>
+    <% person_max = @by_person.first&.last.to_i %>
+    <section class="chart-card" aria-labelledby="chart-people">
+      <h2 id="chart-people">Who's doing the most</h2>
+      <p class="chart-sub">Chores each person has checked off, all time.</p>
+
+      <ol class="hbars" aria-label="Chores done by each person">
+        <% @by_person.each do |user, count| %>
+          <% favorite = @top_chore_for[user.id] %>
+          <li class="hbar" tabindex="0"
+              aria-label="<%= user.name %>: <%= pluralize(count, "chore") %><%= ", most often #{favorite.name}" if favorite %>">
+            <span class="hbar-label hbar-label--person tone--<%= user.color %>">
+              <%= avatar_tag(user, size: :sm) %>
+              <span>
+                <%= user.name %>
+                <small><%= user.role_label %><%= " · archived" if user.archived? %></small>
+              </span>
+            </span>
+            <span class="hbar-track">
+              <span class="hbar-fill" style="width: <%= bar_percent(count, person_max) %>%"></span>
+              <span class="hbar-value"><%= count %></span>
+            </span>
+            <span class="viz-tip" role="tooltip">
+              <strong><%= pluralize(count, "chore") %></strong>
+              <span class="viz-tip-title">
+                <%= user.name %><% if favorite %>, most often <%= favorite.name.downcase %><% end %>
+              </span>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+
+  </div>
+<% end %>

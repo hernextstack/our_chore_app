@@ -1,0 +1,6 @@
+<header class="page-head">
+  <%= link_to "← Back to family", users_path, class: "back" %>
+  <h1>Add a person</h1>
+</header>
+
+<%= render "form", user: @user, submit_label: "Add person", cancel_path: users_path %>

@@ -1,0 +1,62 @@
+<header class="page-head">
+  <h1>All chores</h1>
+  <p class="lede">Every chore, and everyone who has ever done it.</p>
+</header>
+
+<% if @chores_by_frequency.empty? %>
+  <p class="empty">No chores yet.</p>
+<% end %>
+
+<% Chore::FREQUENCIES.each_key do |frequency| %>
+  <% chores = @chores_by_frequency[frequency] || [] %>
+  <% next if chores.empty? %>
+
+  <section class="all-section" aria-labelledby="all-<%= frequency %>">
+    <h2 id="all-<%= frequency %>"><%= frequency.capitalize %> chores</h2>
+
+    <ul class="all-list">
+      <% chores.each do |chore| %>
+        <% history = @history[chore.id] || [] %>
+        <li class="all-row">
+          <div class="all-top">
+            <h3 class="all-name"><%= chore.name.upcase_first %></h3>
+            <span class="badge tone--<%= list_color(chore.role) %>"><%= Chore::LISTS[chore.role] %></span>
+            <% if chore.done? %>
+              <span class="badge badge--done tone--<%= chore.completed_by.color %>">Done now</span>
+            <% end %>
+          </div>
+
+          <% if history.empty? %>
+            <p class="all-none">Nobody has done this yet.</p>
+          <% else %>
+            <ul class="doers" aria-label="Who has done <%= chore.name %>">
+              <% history.group_by(&:user).sort_by { |user, _| @users.index(user) || @users.size }.each do |user, rows| %>
+                <li class="doer tone--<%= user.color %>">
+                  <%= avatar_tag(user, size: :sm) %>
+                  <span>
+                    <strong><%= user.name %></strong>
+                    <%= pluralize(rows.size, "time") %>, last <%= friendly_day(rows.first.completed_at) %>
+                  </span>
+                </li>
+              <% end %>
+            </ul>
+
+            <details class="all-log">
+              <summary><%= history.size == 1 ? "See when" : "See all #{history.size} dates" %></summary>
+              <ol>
+                <% history.each do |completion| %>
+                  <li>
+                    <time datetime="<%= completion.completed_at.iso8601 %>">
+                      <%= completion.completed_at.strftime("%a, %b %-d, %Y at %-l:%M %p") %>
+                    </time>
+                    <span class="all-log-who tone--<%= completion.user.color %>"><%= completion.user.name %></span>
+                  </li>
+                <% end %>
+              </ol>
+            </details>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

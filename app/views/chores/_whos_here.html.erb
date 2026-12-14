@@ -1,0 +1,31 @@
+<section class="who<%= " is-unset" unless current_user %>" aria-labelledby="who-title">
+  <div class="who-head">
+    <h2 id="who-title" class="who-title">
+      <% if @users.empty? %>
+        Add your family to get started
+      <% elsif current_user %>
+        Checking things off as <strong><%= current_user.name %></strong>
+      <% else %>
+        Who's checking things off?
+      <% end %>
+    </h2>
+  </div>
+
+  <div class="who-list">
+    <% @users.each do |user| %>
+      <% current = user == current_user %>
+      <%= button_to whos_here_path(user_id: user.id),
+            class: "who-btn tone--#{user.color}#{" is-current" if current}",
+            aria: { pressed: current } do %>
+        <%= avatar_tag(user) %>
+        <span class="who-name">
+          <%= user.name %>
+          <small><%= user.role_label %></small>
+        </span>
+      <% end %>
+    <% end %>
+    <% if @users.empty? %>
+      <%= link_to "+ Add a person", new_user_path, class: "btn-primary" %>
+    <% end %>
+  </div>
+</section>
