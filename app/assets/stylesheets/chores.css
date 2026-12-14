@@ -2071,3 +2071,51 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
     row-gap: 6px;
   }
 }
+
+/* ---------- Dropdown menus ----------
+   Normally the open list of a <select> is drawn by the operating system
+   (e.g. the grey macOS menu), and pages can't style it. Browsers that
+   support `appearance: base-select` (Chrome and Edge, so far) let us draw it
+   in the theme's colors. Other browsers keep their usual menu. */
+@supports (appearance: base-select) {
+  .day-select, .pick-day,
+  .day-select::picker(select), .pick-day::picker(select) { appearance: base-select; }
+
+  .day-select, .pick-day { display: inline-flex; align-items: center; gap: 8px; padding-right: 12px; }
+  .day-select::picker-icon, .pick-day::picker-icon {
+    content: "";
+    width: 7px; height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    color: var(--muted);
+    transition: transform .15s ease;
+  }
+  .day-select:open::picker-icon, .pick-day:open::picker-icon { transform: translateY(2px) rotate(-135deg); }
+
+  /* The open list */
+  .day-select::picker(select), .pick-day::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    min-width: anchor-size(width);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .day-select option, .pick-day option {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .day-select option:hover, .pick-day option:hover,
+  .day-select option:focus-visible, .pick-day option:focus-visible {
+    background: color-mix(in srgb, var(--brand) 12%, var(--card));
+    outline: none;
+  }
+  .day-select option:checked, .pick-day option:checked { color: var(--brand); font-weight: 800; }
+  .day-select option::checkmark, .pick-day option::checkmark { order: 1; margin-left: auto; content: "\2713"; }
+}
