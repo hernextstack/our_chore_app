@@ -1314,3 +1314,80 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
   .nav-link { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: .75rem; border-radius: 14px; }
   .nav-link .icon { width: 20px; height: 20px; }
 }
+
+/* ---------- Welcome: set up the whole family on one screen ---------- */
+
+.welcome-form { display: grid; gap: 28px; }
+.welcome-form section { display: grid; gap: 12px; }
+
+.welcome-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+}
+.welcome-step span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--card);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.welcome-hint { margin: -6px 0 0; color: var(--muted); }
+.welcome-hint strong { color: var(--ink); }
+
+.person-card {
+  margin: 0;
+  padding: 20px 22px 4px;
+  min-width: 0;
+  border: 0;
+  border-top: 5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.person-card.has-errors { box-shadow: var(--shadow), 0 0 0 2px var(--brand); }
+.person-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.person-card-head .preview { margin: 0; }
+.person-card .preview .avatar { background: var(--accent); color: var(--card); }
+
+.card-errors {
+  margin: 0 0 16px;
+  padding: 10px 14px 10px 32px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand) 10%, var(--card));
+  color: var(--ink);
+  font-weight: 600;
+  font-size: .92rem;
+}
+
+.members { display: grid; gap: 16px; }
+.members:empty { display: none; }
+
+.avatars--compact { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+.avatars--compact .avatar-pick-face { font-size: 1.3rem; }
+.person-card .avatars { --accent: inherit; }
+
+.add-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-add {
+  appearance: none;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn-add:hover { background: var(--card); border-color: var(--brand); }
+.btn-add:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+.welcome-finish .btn-primary { min-width: 200px; min-height: 52px; font-size: 1.05rem; }

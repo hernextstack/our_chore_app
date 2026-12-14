@@ -1,0 +1,78 @@
+<%# locals: (user:, prefix:, removable: false) %>
+<%#
+  One person's card on the welcome screen: name, color and avatar.
+  prefix is the form name, e.g. "you" or "members[2]". The "+ Add" buttons
+  copy a blank card whose prefix is "members[__INDEX__]".
+%>
+<fieldset class="person-card tone--<%= user.color %><%= " has-errors" if user.errors.any? %>" data-person-card>
+  <legend class="visually-hidden"><%= removable ? "A #{user.parent? ? "parent" : "kid"}" : "You" %></legend>
+
+  <div class="person-card-head">
+    <div class="preview" data-preview aria-hidden="true">
+      <span class="avatar<%= " avatar--emoji" if user.avatar.present? %>" data-preview-avatar>
+        <%= user.avatar.presence || (user.name.present? ? user.initial : "?") %>
+      </span>
+      <span class="who-name">
+        <span data-preview-name><%= user.name.presence || (removable ? "Name" : "You") %></span>
+        <small><%= user.role_label %></small>
+      </span>
+    </div>
+    <% if removable %>
+      <button type="button" class="icon-btn icon-btn--danger" data-remove
+              aria-label="Remove this person" title="Remove"><%= icon(:trash) %></button>
+      <input type="hidden" name="<%= prefix %>[role]" value="<%= user.role %>">
+    <% end %>
+  </div>
+
+  <% if user.errors.any? %>
+    <ul class="card-errors" role="alert">
+      <% user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% name_id = "#{prefix.tr("[]", "--")}-name" %>
+  <div class="field">
+    <label class="field-label" for="<%= name_id %>">Name</label>
+    <input class="input" type="text" id="<%= name_id %>" name="<%= prefix %>[name]"
+           value="<%= user.name %>" required maxlength="40" autocomplete="off"
+           placeholder="<%= removable ? (user.parent? ? "e.g. Dad" : "e.g. Maya") : "e.g. Mom, Dad or your name" %>"
+           data-preview-source="name">
+  </div>
+
+  <fieldset class="field">
+    <legend class="field-label">Color</legend>
+    <div class="swatches">
+      <% User::COLORS.each do |color| %>
+        <label class="swatch tone--<%= color %>">
+          <input type="radio" class="visually-hidden" name="<%= prefix %>[color]" value="<%= color %>"
+                 <%= "checked" if user.color == color %> data-preview-source="color">
+          <span class="swatch-dot" aria-hidden="true"></span>
+          <span class="swatch-name"><%= color.capitalize %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend class="field-label">Avatar</legend>
+    <div class="avatars avatars--compact">
+      <label class="avatar-pick" title="First letter of their name">
+        <input type="radio" class="visually-hidden" name="<%= prefix %>[avatar]" value=""
+               <%= "checked" if user.avatar.blank? %> aria-label="First letter of their name"
+               data-preview-source="avatar">
+        <span class="avatar-pick-face avatar-pick-letter" data-letter-option>
+          <%= user.name.present? ? user.initial : "A" %>
+        </span>
+      </label>
+      <% User::AVATARS.each do |emoji| %>
+        <label class="avatar-pick">
+          <input type="radio" class="visually-hidden" name="<%= prefix %>[avatar]" value="<%= emoji %>"
+                 <%= "checked" if user.avatar == emoji %> data-preview-source="avatar">
+          <span class="avatar-pick-face" aria-hidden="true"><%= emoji %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+</fieldset>

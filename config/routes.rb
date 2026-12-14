@@ -20,11 +20,6 @@ Rails.application.routes.draw do
   patch "theme", to: "themes#update", as: :theme
 
   # First-time setup (shown when nobody has been added yet)
-  get  "welcome",           to: "welcome#start",         as: :welcome
-  post "welcome",           to: "welcome#create_first"
-  get  "welcome/more",      to: "welcome#more",          as: :welcome_more
-  get  "welcome/add",       to: "welcome#choose",        as: :welcome_add
-  get  "welcome/add/:role", to: "welcome#new_person",    as: :welcome_person, constraints: { role: /parent|kid/ }
-  post "welcome/add/:role", to: "welcome#create_person", constraints: { role: /parent|kid/ }
-  get  "welcome/done",      to: "welcome#done",          as: :welcome_done
+  get  "welcome", to: "welcome#start", as: :welcome
+  post "welcome", to: "welcome#create"
 end

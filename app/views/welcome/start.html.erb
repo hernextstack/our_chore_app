@@ -1,10 +1,104 @@
 <div class="welcome">
-  <p class="eyebrow">Welcome &middot; Step 1</p>
-  <h1>Let's start with you</h1>
+  <p class="eyebrow">Welcome</p>
+  <h1>Let's set up your family</h1>
   <p class="lede">
-    You'll be a <strong>parent</strong>, so you can add your family and manage the chores.
-    Pick a color and an avatar to make it yours.
+    Start with you, then add everyone who shares the chores.
+    You can change any of this later.
   </p>
 
-  <%= render "users/form", user: @user, submit_label: "Continue", url: welcome_path, role_locked: true %>
+  <%= form_with url: welcome_path, class: "welcome-form",
+        data: { welcome_form: true, next_index: @members.size, colors: User::COLORS.join(" ") } do %>
+
+    <% if [@user, *@members].any? { _1.errors.any? } %>
+      <div class="form-errors" role="alert">
+        <p>Almost there! Please fix the highlighted <%= [@user, *@members].count { _1.errors.any? } == 1 ? "person" : "people" %> below.</p>
+      </div>
+    <% end %>
+
+    <section aria-labelledby="step-you">
+      <h2 id="step-you" class="welcome-step"><span>1</span> You</h2>
+      <p class="welcome-hint">You'll be a <strong>parent</strong>, so you can manage the family and the chores.</p>
+      <%= render "person_fields", user: @user, prefix: "you" %>
+    </section>
+
+    <section aria-labelledby="step-family">
+      <h2 id="step-family" class="welcome-step"><span>2</span> Your family</h2>
+      <p class="welcome-hint">Add your kids and any other parents. Just you for now? Skip this step.</p>
+
+      <div class="members" data-members>
+        <% @members.each_with_index do |member, i| %>
+          <%= render "person_fields", user: member, prefix: "members[#{i}]", removable: true %>
+        <% end %>
+      </div>
+
+      <div class="add-buttons">
+        <button type="button" class="btn-add" data-add-role="child">+ Add a kid</button>
+        <button type="button" class="btn-add" data-add-role="parent">+ Add a parent</button>
+      </div>
+    </section>
+
+    <div class="form-actions welcome-finish">
+      <button type="submit" class="btn-primary">Finish setup</button>
+    </div>
+
+    <%# Blank cards that the "+ Add" buttons copy %>
+    <template data-new-person="child">
+      <%= render "person_fields", user: User.new(role: "child", color: User::COLORS.first), prefix: "members[__INDEX__]", removable: true %>
+    </template>
+    <template data-new-person="parent">
+      <%= render "person_fields", user: User.new(role: "parent", color: User::COLORS.first), prefix: "members[__INDEX__]", removable: true %>
+    </template>
+  <% end %>
 </div>
+
+<script>
+  // "+ Add a kid / parent", remove buttons, and live previews for each card.
+  (() => {
+    const form = document.querySelector("[data-welcome-form]");
+    if (!form) return;
+    const list = form.querySelector("[data-members]");
+    const colors = form.dataset.colors.split(" ");
+    let nextIndex = Number(form.dataset.nextIndex);
+
+    const usedColors = () =>
+      [...form.querySelectorAll('[data-preview-source="color"]:checked')].map((input) => input.value);
+
+    const update = (card) => {
+      if (!card) return;
+      const name = card.querySelector('[data-preview-source="name"]').value.trim();
+      const color = card.querySelector('[data-preview-source="color"]:checked');
+      const avatar = card.querySelector('[data-preview-source="avatar"]:checked');
+      const letter = name ? name[0].toUpperCase() : "?";
+      const emoji = avatar ? avatar.value : "";
+      const avatarEl = card.querySelector("[data-preview-avatar]");
+      avatarEl.textContent = emoji || letter;
+      avatarEl.classList.toggle("avatar--emoji", !!emoji);
+      card.querySelector("[data-preview-name]").textContent = name || "Name";
+      card.querySelector("[data-letter-option]").textContent = name ? letter : "A";
+      if (color) {
+        card.className = card.className.replace(/tone--\S+/, "tone--" + color.value);
+      }
+    };
+
+    form.addEventListener("click", (event) => {
+      const add = event.target.closest("[data-add-role]");
+      if (add) {
+        const template = form.querySelector(`template[data-new-person="${add.dataset.addRole}"]`);
+        list.insertAdjacentHTML("beforeend", template.innerHTML.replaceAll("__INDEX__", nextIndex++));
+        const card = list.lastElementChild;
+        // Give the new person a color nobody is using yet.
+        const taken = usedColors();
+        const free = colors.find((c) => !taken.includes(c)) || colors[0];
+        card.querySelector(`[data-preview-source="color"][value="${free}"]`).checked = true;
+        update(card);
+        card.querySelector('[data-preview-source="name"]').focus();
+        return;
+      }
+      const remove = event.target.closest("[data-remove]");
+      if (remove) remove.closest("[data-person-card]").remove();
+    });
+
+    form.addEventListener("input", (event) => update(event.target.closest("[data-person-card]")));
+    form.addEventListener("change", (event) => update(event.target.closest("[data-person-card]")));
+  })();
+</script>

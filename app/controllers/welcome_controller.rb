@@ -1,70 +1,70 @@
-# First-time setup, shown when the app has nobody in it yet:
-#   1. "Let's start with you": name, color, avatar (you're a Parent)
-#   2. "Want to add more people?": Yes / No
-#   3. "Parent or kid?" then name, color, avatar, and back to step 2
+# First-time setup, shown when the app has nobody in it yet. One screen:
+#   - "You": name, color, avatar (you're automatically a Parent)
+#   - "Your family": "+ Add a kid" / "+ Add a parent" add as many people
+#     as you like, each with a name, color and avatar
+#   - "Finish setup" saves everyone at once
 class WelcomeController < ApplicationController
-  before_action :only_before_setup, only: [:start, :create_first]
-  before_action :require_parent, except: [:start, :create_first]
+  before_action :only_before_setup
 
-  # Step 1
   def start
-    @user = User.new(role: "parent", color: User.next_color)
+    @user = User.new(role: "parent", color: User::COLORS.first)
+    @members = []
   end
 
-  def create_first
-    @user = User.new(person_params.merge(role: "parent", position: User.next_position))
-    if @user.save
+  def create
+    @user = User.new(person_params(params[:you]).merge(role: "parent", position: 0))
+    @members = member_params.each_with_index.map do |attrs, i|
+      User.new(attrs.merge(position: i + 1))
+    end
+
+    if save_everyone
       session[:user_id] = @user.id # you're "Who's here" from now on
-      redirect_to welcome_more_path
+      count = @members.size
+      redirect_to root_path, notice: "You're all set#{count.positive? ? " with #{count + 1} people" : ""}! " \
+                                     "Tap a chore when it's done."
     else
       render :start, status: :unprocessable_entity
     end
   end
 
-  # Step 2
-  def more
-    @users = User.active.to_a
+  private
+
+  # Saves you and everyone you added together: all or nothing.
+  def save_everyone
+    people = [@user, *@members]
+    valid = people.map(&:valid?).all? # check everyone, so every problem shows at once
+
+    # Two people with the same name in this form (the database check only
+    # sees people who are already saved).
+    people.group_by { |p| p.name.to_s.downcase }.each do |name, same|
+      next if name.blank? || same.size < 2
+      same.drop(1).each { |p| p.errors.add(:name, "is used twice") }
+      valid = false
+    end
+    return false unless valid
+
+    User.transaction { people.each(&:save!) }
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
   end
 
-  # Step 3a
-  def choose
+  def person_params(raw)
+    return {} if raw.blank?
+    raw.permit(:name, :color, :avatar).to_h
   end
 
-  # Step 3b
-  def new_person
-    @user = User.new(role: role_from_url, color: User.next_color)
-  end
-
-  def create_person
-    @user = User.new(person_params.merge(role: role_from_url, position: User.next_position))
-    if @user.save
-      redirect_to welcome_more_path, notice: "#{@user.name} was added."
-    else
-      render :new_person, status: :unprocessable_entity
+  # members[0][role], members[0][name], ... from the "+ Add" cards.
+  def member_params
+    raw = params[:members]
+    return [] if raw.blank?
+    raw.values.map do |member|
+      person_params(member).merge(role: member[:role] == "parent" ? "parent" : "child")
     end
   end
 
-  def done
-    redirect_to root_path, notice: "You're all set! Tap a chore when it's done."
-  end
-
-  private
-
-  # The web address says /welcome/add/parent or /welcome/add/kid.
-  def role_from_url
-    params[:role] == "parent" ? "parent" : "child"
-  end
-
-  def person_params
-    params.require(:user).permit(:name, :color, :avatar)
-  end
-
-  # Step 1 is only for a brand-new app with nobody in it.
+  # This screen is only for a brand-new app with nobody in it.
   def only_before_setup
     redirect_to root_path if User.active.exists?
-  end
-
-  def require_parent
-    redirect_to root_path unless current_user&.parent?
   end
 end
