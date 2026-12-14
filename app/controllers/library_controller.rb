@@ -31,7 +31,7 @@ class LibraryController < ApplicationController
     if current_user&.parent? && row && family_chores(row).none? && !name_taken?(row)
       Chore.create!(
         name: row[:name], role: row[:role], frequency: row[:frequency], category: row[:category],
-        source: "library",
+        source: "library", default_points: row[:points],
         display_order: (Chore.where(role: row[:role], frequency: row[:frequency]).maximum(:display_order) || 0) + 1
       )
     end
@@ -44,6 +44,22 @@ class LibraryController < ApplicationController
     row = library_row
     family_chores(row).destroy_all if current_user&.parent? && row
     respond_with_row(row)
+  end
+
+  # ☆ / ★: star or unstar a chore on your board, for whoever is picked.
+  def favorite
+    chore = Chore.find(params[:chore_id])
+    if current_user
+      star = current_user.favorites.find_by(chore: chore)
+      star ? star.destroy : current_user.favorites.create!(chore: chore)
+    end
+    @favorite_ids = nil # reload stars after the change
+    load_rows
+    @row = @all_rows.find { |r| r[:chore_id] == chore.id }
+    respond_to do |format|
+      format.turbo_stream { @row ? render(:update_row) : head(:no_content) }
+      format.html { redirect_to library_path(params.permit(*VIEW_PARAMS)), status: :see_other }
+    end
   end
 
   private
@@ -100,17 +116,23 @@ class LibraryController < ApplicationController
       yours[key] ||= { chore_id: chore.id, times_done: 0 }
       yours[key][:times_done] += times_done_by_id[chore.id].to_i
     end
+    settings = points_settings
+    family_chores = Chore.where(id: yours.values.map { _1[:chore_id] }).index_by(&:id)
     library_rows = ChoreCatalog.rows.map do |row|
       mine = yours[[row[:name].downcase, row[:role], row[:frequency]]]
+      worth = if mine && family_chores[mine[:chore_id]] then family_chores[mine[:chore_id]].effective_points(settings)
+              elsif settings.by_schedule? then settings.points_for(row[:frequency])
+              else row[:points] || settings.points_for(row[:frequency])
+              end
       row.merge(type: "library", added: mine.present?, chore_id: mine&.dig(:chore_id),
-                times_done: mine&.dig(:times_done).to_i)
+                times_done: mine&.dig(:times_done).to_i, worth: worth)
     end
 
     # The family's own Personal chores, shown alongside the library.
     personal_rows = Chore.where(source: "personal").map do |chore|
       { type: "personal", name: chore.name, category: chore.category, role: chore.role,
         frequency: chore.frequency, popular: false, added: true, chore_id: chore.id,
-        times_done: times_done_by_id[chore.id].to_i }
+        times_done: times_done_by_id[chore.id].to_i, worth: chore.effective_points(settings) }
     end
 
     @all_rows = (library_rows + personal_rows).map do |row|

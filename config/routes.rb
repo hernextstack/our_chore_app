@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "library", to: "library#index", as: :library
   post "library/add", to: "library#add", as: :library_add
   post "library/remove", to: "library#remove", as: :library_remove
+  post "library/favorite", to: "library#favorite", as: :library_favorite
 
   # The "Family" page lives at /family
   resources :users, path: "family", only: [:index, :new, :create, :edit, :update, :destroy] do
@@ -25,6 +26,7 @@ Rails.application.routes.draw do
   post "whos-here", to: "whos_here#create", as: :whos_here
   delete "whos-here", to: "whos_here#destroy"            # "End session"
   patch "theme", to: "themes#update", as: :theme
+  patch "points-settings", to: "points_settings#update", as: :points_settings
 
   # First-time setup (shown when nobody has been added yet)
   get  "welcome", to: "welcome#start", as: :welcome

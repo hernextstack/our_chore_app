@@ -1,0 +1,50 @@
+<%# Everyone ranked by points this week / month / year, with their goal progress. %>
+<% medals = { 1 => "\u{1F947}", 2 => "\u{1F948}", 3 => "\u{1F949}" } %>
+<% period_label = FamilySetting::GOAL_PERIODS[@board_period][:label].downcase %>
+<section class="chart-card leaderboard" id="leaderboard" aria-labelledby="leaderboard-title">
+  <div class="leaderboard-head">
+    <div>
+      <h2 id="leaderboard-title">Leaderboard</h2>
+      <p class="chart-sub">Points earned <%= period_label %>, with each person's goal.</p>
+    </div>
+    <nav class="sort-bar" aria-label="Leaderboard period">
+      <% FamilySetting::GOAL_PERIODS.each do |key, info| %>
+        <%= link_to info[:label], dashboard_path(board: key, anchor: "leaderboard"),
+              class: "sort-chip#{" is-current" if @board_period == key}",
+              aria: { current: (@board_period == key ? "true" : nil) } %>
+      <% end %>
+    </nav>
+  </div>
+
+  <% if @leaderboard.none? { _1[:points].positive? } %>
+    <p class="leaderboard-empty">No points yet <%= period_label %>. Check off a chore to get on the board!</p>
+  <% end %>
+
+  <ol class="leaders">
+    <% @leaderboard.each do |row| %>
+      <% user, points, goal = row.values_at(:user, :points, :goal) %>
+      <% done = goal && points >= goal %>
+      <li class="leader tone--<%= user.color %><%= " is-done" if done %>">
+        <span class="leader-rank" aria-label="Place <%= row[:rank] %>">
+          <%= points.positive? && medals[row[:rank]] ? medals[row[:rank]] : row[:rank] %>
+        </span>
+        <span class="hbar-label hbar-label--person">
+          <%= avatar_tag(user, size: :sm) %>
+          <span><%= user.name %><small><%= user.role_label %></small></span>
+        </span>
+        <span class="leader-progress">
+          <% if goal %>
+            <span class="meter" role="progressbar" aria-label="<%= user.name %>'s goal" aria-valuemin="0"
+                  aria-valuemax="<%= goal %>" aria-valuenow="<%= [points, goal].min %>">
+              <span class="meter-fill" style="width: <%= [points * 100.0 / goal, 100].min.round(1) %>%"></span>
+            </span>
+            <small><%= done ? "✓ Goal of #{number_with_delimiter(goal)} reached" : "#{number_with_delimiter(points)} of #{number_with_delimiter(goal)}" %></small>
+          <% else %>
+            <small>No goal</small>
+          <% end %>
+        </span>
+        <span class="leader-points"><strong><%= number_with_delimiter(points) %></strong> pts</span>
+      </li>
+    <% end %>
+  </ol>
+</section>

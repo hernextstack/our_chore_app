@@ -8,6 +8,7 @@ class UsersController < ApplicationController
     @users = User.active.to_a
     @archived_users = User.archived.to_a
     @done_counts = ChoreCompletion.group(:user_id).count
+    @points_by_user = ChoreCompletion.group(:user_id).sum(:points)
   end
 
   def new
@@ -70,7 +71,8 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:name, :role, :color, :avatar, :pin_locked, :pin, :pin_confirmation)
+    params.require(:user).permit(:name, :role, :color, :avatar, :pin_locked, :pin, :pin_confirmation,
+                                 :weekly_goal, :monthly_goal, :yearly_goal)
   end
 
   # "Use this PIN for all parents": every other parent gets the same lock and PIN.

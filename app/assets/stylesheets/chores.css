@@ -1971,3 +1971,103 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 /* Columns: the grid size is set on the page (one column per day/month/year) */
 .cols { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .col-label small { display: block; }
+
+/* ---------- Points ---------- */
+
+.chore-points {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-honey) 16%, var(--card));
+  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.chore.is-done .chore-points { background: var(--card); }
+.badge--points { background: color-mix(in srgb, var(--c-honey) 18%, var(--card)); color: var(--ink); }
+.badge--points.is-custom { box-shadow: inset 0 0 0 1.5px var(--c-honey); }
+.pick-points { margin-left: 2px; font-size: .78rem; font-weight: 800; color: var(--muted); }
+.input--points { max-width: 140px; }
+
+.points-card {
+  max-width: 640px;
+  margin-top: 32px;
+  padding: 22px 24px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.points-card h2 { font-size: 1.4rem; margin-bottom: 4px; }
+.points-form { display: grid; gap: 16px; }
+.points-schedule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px; }
+.dash-stack { display: grid; gap: 18px; align-content: start; min-width: 0; }
+
+/* ---------- Goals ---------- */
+
+.meter {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width .3s ease;
+}
+
+/* The picked person's goals, on the chore board */
+.goals {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.goals-title { font-size: 1.05rem; margin: 0 0 10px; }
+.goals-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 22px; }
+.goal { display: grid; gap: 6px; }
+.goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.goal-label { font-weight: 700; font-size: .9rem; }
+.goal-count { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal-count strong { color: var(--ink); font-size: 1rem; }
+.goal-note { margin: 0; font-size: .8rem; color: var(--muted); }
+.goal.is-done .goal-note { color: var(--ink); font-weight: 700; }
+
+/* Leaderboard */
+.leaderboard { margin-bottom: 18px; }
+.leaderboard-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px; }
+.leaderboard-empty { margin: 4px 0 8px; color: var(--muted); }
+.leaders { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.leader {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 11rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+}
+.leader:first-child { background: color-mix(in srgb, var(--c-honey) 10%, transparent); }
+.leader-rank { font-size: 1.25rem; font-weight: 800; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.leader-progress { display: grid; gap: 4px; min-width: 0; }
+.leader-progress small { font-size: .78rem; color: var(--muted); }
+.leader.is-done .leader-progress small { color: var(--ink); font-weight: 700; }
+.leader-points { font-size: .85rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.leader-points strong { font-size: 1.15rem; color: var(--ink); }
+.leader-rank { grid-area: rank; }
+.leader > .hbar-label { grid-area: who; }
+.leader-progress { grid-area: bar; }
+.leader-points { grid-area: pts; }
+.leader { grid-template-areas: "rank who bar pts"; }
+@media (max-width: 560px) {
+  .leader {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas: "rank who pts" ". bar bar";
+    row-gap: 6px;
+  }
+}

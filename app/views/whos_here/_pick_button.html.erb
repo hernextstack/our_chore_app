@@ -10,7 +10,7 @@
   <%= avatar_tag(user) %>
   <span class="who-name">
     <%= user.name %>
-    <small><%= user.role_label %></small>
+    <small><%= user.role_label %><% if @points_by_user %> &middot; <%= number_with_delimiter(@points_by_user[user.id].to_i) %> pts<% end %></small>
   </span>
   <% if needs_pin %>
     <span class="who-lock" title="Needs a PIN"><%= icon(:lock) %><span class="visually-hidden">(needs a PIN)</span></span>

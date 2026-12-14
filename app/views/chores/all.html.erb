@@ -52,6 +52,7 @@
               <% end %>
             </h3>
             <span class="badge tone--<%= list_color(chore.role) %>"><%= Chore::LISTS[chore.role] %></span>
+            <span class="badge badge--points<%= " is-custom" if chore.custom_points? %>" title="<%= chore.custom_points? ? "Chosen points" : "Default points" %>"><%= chore.effective_points(points_settings) %> pts</span>
             <% if chore.category %>
               <span class="badge badge--plain"><%= chore.category %></span>
             <% end %>

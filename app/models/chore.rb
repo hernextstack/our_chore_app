@@ -46,6 +46,8 @@ class Chore < ApplicationRecord
   validates :role, inclusion: { in: LISTS.keys }
   validates :weekday, inclusion: { in: WEEKDAYS.keys }, allow_nil: true
   validates :category, length: { maximum: 40 }
+  validates :points, :default_points,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 999 }, allow_nil: true
 
   # Only weekly chores have a day.
   before_validation { self.weekday = nil unless frequency == "weekly" }
@@ -69,6 +71,22 @@ class Chore < ApplicationRecord
     current_completion_id.present?
   end
 
+  # ---- Points ----
+  # A chosen value (points) always wins. Otherwise the family setting decides:
+  # each chore's own library value, or one value per schedule.
+  def points_default(settings = FamilySetting.current)
+    return settings.points_for(frequency) if settings.by_schedule?
+    default_points || settings.points_for(frequency)
+  end
+
+  def effective_points(settings = FamilySetting.current)
+    points || points_default(settings)
+  end
+
+  def custom_points?
+    points.present?
+  end
+
   # "Saturday", or nil for any day.
   def day_name
     WEEKDAYS[weekday] if weekday
@@ -85,7 +103,7 @@ class Chore < ApplicationRecord
   def complete!(user)
     with_lock do
       next if done?
-      update!(current_completion: completions.create!(user: user, completed_at: Time.current))
+      update!(current_completion: completions.create!(user: user, completed_at: Time.current, points: effective_points))
     end
   end
 

@@ -6,188 +6,190 @@
 #   name:      what shows on the chore board
 #   for:       which list it goes on: parent, child, or both
 #   selected:  (optional) starts out selected for: parent, child, or both
+#   points:    how many points it's worth, based on the chore itself
+#              (2 tiny habit, 5 quick, 10 moderate, 15 solid job, 20 big, 25-30 deep clean)
 #
 # Edit freely: add chores, move them between categories, or change who
 # they're for. Categories show in the order written here.
 
 daily:
   Bedroom:
-    - { name: Make bed,                     for: both,   selected: both }
-    - { name: Put away clothes,             for: both }
-    - { name: Tidy bedroom,                 for: child,  selected: child }
+    - { name: Make bed,                     for: both,   selected: both, points: 5 }
+    - { name: Put away clothes,             for: both, points: 5 }
+    - { name: Tidy bedroom,                 for: child,  selected: child, points: 10 }
   Kitchen:
-    - { name: Wash dishes,                  for: parent, selected: parent }
-    - { name: Load the dishwasher,          for: both }
-    - { name: Unload the dishwasher,        for: both }
-    - { name: Wipe counters,                for: parent, selected: parent }
+    - { name: Wash dishes,                  for: parent, selected: parent, points: 10 }
+    - { name: Load the dishwasher,          for: both, points: 5 }
+    - { name: Unload the dishwasher,        for: both, points: 5 }
+    - { name: Wipe counters,                for: parent, selected: parent, points: 5 }
   Dining:
-    - { name: Set the table,                for: child,  selected: child }
-    - { name: Clear the table,              for: child }
-    - { name: Wipe the table,               for: child }
+    - { name: Set the table,                for: child,  selected: child, points: 5 }
+    - { name: Clear the table,              for: child, points: 5 }
+    - { name: Wipe the table,               for: child, points: 3 }
   Bathroom:
-    - { name: Wipe the sink,                for: child }
-    - { name: Hang up towels,               for: child }
-    - { name: Put away toiletries,          for: child }
+    - { name: Wipe the sink,                for: child, points: 3 }
+    - { name: Hang up towels,               for: child, points: 2 }
+    - { name: Put away toiletries,          for: child, points: 2 }
   Laundry:
-    - { name: Do a load of laundry,         for: parent, selected: parent }
-    - { name: Put dirty clothes in the hamper, for: child, selected: child }
-    - { name: Fold laundry,                 for: both }
-    - { name: Put away laundry,             for: child }
+    - { name: Do a load of laundry,         for: parent, selected: parent, points: 10 }
+    - { name: Put dirty clothes in the hamper, for: child, selected: child, points: 2 }
+    - { name: Fold laundry,                 for: both, points: 10 }
+    - { name: Put away laundry,             for: child, points: 5 }
   Pets:
-    - { name: Feed the pets,                for: both }
-    - { name: Refill water bowls,           for: child }
-    - { name: Walk the dog,                 for: both }
-    - { name: Scoop the litter box,         for: both }
+    - { name: Feed the pets,                for: both, points: 5 }
+    - { name: Refill water bowls,           for: child, points: 3 }
+    - { name: Walk the dog,                 for: both, points: 10 }
+    - { name: Scoop the litter box,         for: both, points: 5 }
   Floors:
-    - { name: Sweep the kitchen,            for: parent }
-    - { name: Vacuum high-traffic areas,    for: parent }
+    - { name: Sweep the kitchen,            for: parent, points: 5 }
+    - { name: Vacuum high-traffic areas,    for: parent, points: 10 }
   Trash:
-    - { name: Empty trash when full,        for: both }
-    - { name: Pick up litter outside,       for: child }
+    - { name: Empty trash when full,        for: both, points: 5 }
+    - { name: Pick up litter outside,       for: child, points: 5 }
   Personal care:
-    - { name: Brush teeth,                  for: child,  selected: child }
-    - { name: Shower,                       for: child }
-    - { name: Brush hair,                   for: child }
+    - { name: Brush teeth,                  for: child,  selected: child, points: 2 }
+    - { name: Shower,                       for: child, points: 3 }
+    - { name: Brush hair,                   for: child, points: 2 }
   School:
-    - { name: Complete homework,            for: child }
-    - { name: Pack backpack,                for: child }
-    - { name: Pack lunch,                   for: both }
+    - { name: Complete homework,            for: child, points: 10 }
+    - { name: Pack backpack,                for: child, points: 3 }
+    - { name: Pack lunch,                   for: both, points: 5 }
   Organization:
-    - { name: Tidy common areas,            for: parent, selected: parent }
-    - { name: Put away shoes,               for: child }
-    - { name: Pick up toys,                 for: child }
+    - { name: Tidy common areas,            for: parent, selected: parent, points: 10 }
+    - { name: Put away shoes,               for: child, points: 2 }
+    - { name: Pick up toys,                 for: child, points: 5 }
   Plants:
-    - { name: Water plants as needed,       for: both }
+    - { name: Water plants as needed,       for: both, points: 3 }
   Cooking:
-    - { name: Cook dinner,                  for: parent, selected: parent }
-    - { name: Help cook dinner,             for: child }
+    - { name: Cook dinner,                  for: parent, selected: parent, points: 15 }
+    - { name: Help cook dinner,             for: child, points: 10 }
   Personal development:
-    - { name: Read for 20 minutes,          for: child }
-    - { name: Practice an instrument,       for: child }
-    - { name: Exercise,                     for: both }
+    - { name: Read for 20 minutes,          for: child, points: 10 }
+    - { name: Practice an instrument,       for: child, points: 10 }
+    - { name: Exercise,                     for: both, points: 10 }
   Self-care:
-    - { name: Take vitamins,                for: parent }
-    - { name: Drink 8 glasses of water,     for: parent }
-    - { name: Take 5 minutes to breathe,    for: parent }
+    - { name: Take vitamins,                for: parent, points: 2 }
+    - { name: Drink 8 glasses of water,     for: parent, points: 3 }
+    - { name: Take 5 minutes to breathe,    for: parent, points: 2 }
   Kindness:
-    - { name: Help a sibling,               for: child }
-    - { name: Say something kind to someone, for: child }
+    - { name: Help a sibling,               for: child, points: 5 }
+    - { name: Say something kind to someone, for: child, points: 3 }
 
 weekly:
   Bedroom:
-    - { name: Change bed sheets,            for: parent, selected: parent }
-    - { name: Change own bed sheets,        for: child }
-    - { name: Dust bedroom furniture,       for: child }
-    - { name: Vacuum bedroom,               for: child,  selected: child }
+    - { name: Change bed sheets,            for: parent, selected: parent, points: 15 }
+    - { name: Change own bed sheets,        for: child, points: 15 }
+    - { name: Dust bedroom furniture,       for: child, points: 10 }
+    - { name: Vacuum bedroom,               for: child,  selected: child, points: 10 }
   Bathroom:
-    - { name: Clean bathrooms,              for: parent, selected: parent }
-    - { name: Clean the toilet,             for: parent }
-    - { name: Scrub the shower,             for: parent }
-    - { name: Clean the bathtub,            for: parent }
-    - { name: Clean mirrors,                for: both }
-    - { name: Clean the bathroom,           for: child,  selected: child }
+    - { name: Clean bathrooms,              for: parent, selected: parent, points: 25 }
+    - { name: Clean the toilet,             for: parent, points: 10 }
+    - { name: Scrub the shower,             for: parent, points: 15 }
+    - { name: Clean the bathtub,            for: parent, points: 15 }
+    - { name: Clean mirrors,                for: both, points: 5 }
+    - { name: Clean the bathroom,           for: child,  selected: child, points: 20 }
   Kitchen:
-    - { name: Clean the microwave,          for: parent }
-    - { name: Clean the stovetop,           for: parent }
-    - { name: Wipe down appliances,         for: parent }
+    - { name: Clean the microwave,          for: parent, points: 5 }
+    - { name: Clean the stovetop,           for: parent, points: 10 }
+    - { name: Wipe down appliances,         for: parent, points: 10 }
   Floors:
-    - { name: Vacuum carpets,               for: parent, selected: parent }
-    - { name: Mop floors,                   for: parent, selected: parent }
-    - { name: Vacuum the stairs,            for: child }
+    - { name: Vacuum carpets,               for: parent, selected: parent, points: 15 }
+    - { name: Mop floors,                   for: parent, selected: parent, points: 15 }
+    - { name: Vacuum the stairs,            for: child, points: 10 }
   Laundry:
-    - { name: Wash clothes,                 for: parent }
-    - { name: Wash towels,                  for: parent }
-    - { name: Wash bedding,                 for: parent }
-    - { name: Fold and put away laundry,    for: child,  selected: child }
+    - { name: Wash clothes,                 for: parent, points: 15 }
+    - { name: Wash towels,                  for: parent, points: 10 }
+    - { name: Wash bedding,                 for: parent, points: 15 }
+    - { name: Fold and put away laundry,    for: child,  selected: child, points: 10 }
   Living room:
-    - { name: Dust furniture,               for: both,   selected: child }
-    - { name: Clean the coffee table,       for: child }
-    - { name: Vacuum the couch,             for: child }
+    - { name: Dust furniture,               for: both,   selected: child, points: 10 }
+    - { name: Clean the coffee table,       for: child, points: 5 }
+    - { name: Vacuum the couch,             for: child, points: 10 }
   Trash:
-    - { name: Take bins to the curb,        for: parent, selected: parent }
-    - { name: Bring bins back,              for: child }
-    - { name: Empty recycling,              for: child,  selected: child }
+    - { name: Take bins to the curb,        for: parent, selected: parent, points: 5 }
+    - { name: Bring bins back,              for: child, points: 5 }
+    - { name: Empty recycling,              for: child,  selected: child, points: 5 }
   Pets:
-    - { name: Wash pet bowls,               for: child }
-    - { name: Brush the pets,               for: child }
-    - { name: Clean pet bedding,            for: parent }
+    - { name: Wash pet bowls,               for: child, points: 5 }
+    - { name: Brush the pets,               for: child, points: 5 }
+    - { name: Clean pet bedding,            for: parent, points: 10 }
   Outdoors:
-    - { name: Mow the lawn,                 for: parent }
-    - { name: Sweep the porch,              for: child }
-    - { name: Pick up dog waste,            for: child }
-    - { name: Pull weeds,                   for: child }
+    - { name: Mow the lawn,                 for: parent, points: 25 }
+    - { name: Sweep the porch,              for: child, points: 5 }
+    - { name: Pick up dog waste,            for: child, points: 10 }
+    - { name: Pull weeds,                   for: child, points: 15 }
   Organization:
-    - { name: Clean out backpack,           for: child }
-    - { name: Organize desk,                for: child }
-    - { name: Tidy closets,                 for: parent }
+    - { name: Clean out backpack,           for: child, points: 5 }
+    - { name: Organize desk,                for: child, points: 10 }
+    - { name: Tidy closets,                 for: parent, points: 15 }
   Food:
-    - { name: Plan meals,                   for: parent }
-    - { name: Grocery shopping,             for: parent, selected: parent }
-    - { name: Check for expired food,       for: parent }
-    - { name: Help put away groceries,      for: child }
+    - { name: Plan meals,                   for: parent, points: 10 }
+    - { name: Grocery shopping,             for: parent, selected: parent, points: 20 }
+    - { name: Check for expired food,       for: parent, points: 5 }
+    - { name: Help put away groceries,      for: child, points: 5 }
   Car:
-    - { name: Remove trash from the car,    for: child }
-    - { name: Tidy the car,                 for: parent }
+    - { name: Remove trash from the car,    for: child, points: 5 }
+    - { name: Tidy the car,                 for: parent, points: 10 }
   Life skills:
-    - { name: Make the grocery list,        for: child }
-    - { name: Cook a simple meal,           for: child }
-    - { name: Count and save allowance,     for: child }
+    - { name: Make the grocery list,        for: child, points: 5 }
+    - { name: Cook a simple meal,           for: child, points: 15 }
+    - { name: Count and save allowance,     for: child, points: 5 }
   Kindness & community:
-    - { name: Call or write to a relative,  for: child }
-    - { name: Help a neighbor,              for: both }
+    - { name: Call or write to a relative,  for: child, points: 5 }
+    - { name: Help a neighbor,              for: both, points: 10 }
 
 monthly:
   Kitchen:
-    - { name: Deep-clean the fridge,        for: parent, selected: parent }
-    - { name: Clean the oven,               for: parent }
-    - { name: Clean the dishwasher filter,  for: parent }
-    - { name: Organize the pantry,          for: parent, selected: parent }
+    - { name: Deep-clean the fridge,        for: parent, selected: parent, points: 25 }
+    - { name: Clean the oven,               for: parent, points: 30 }
+    - { name: Clean the dishwasher filter,  for: parent, points: 10 }
+    - { name: Organize the pantry,          for: parent, selected: parent, points: 20 }
   Bathroom:
-    - { name: Wash the shower curtain,      for: parent }
-    - { name: Deep-clean the grout,         for: parent }
-    - { name: Clean the drains,             for: parent }
+    - { name: Wash the shower curtain,      for: parent, points: 10 }
+    - { name: Deep-clean the grout,         for: parent, points: 30 }
+    - { name: Clean the drains,             for: parent, points: 10 }
   Bedroom:
-    - { name: Vacuum under the bed,         for: child }
-    - { name: Organize drawers,             for: child }
-    - { name: Declutter the closet,         for: both,   selected: child }
+    - { name: Vacuum under the bed,         for: child, points: 10 }
+    - { name: Organize drawers,             for: child, points: 15 }
+    - { name: Declutter the closet,         for: both,   selected: child, points: 20 }
   Living room:
-    - { name: Clean under furniture,        for: parent }
-    - { name: Vacuum upholstery,            for: parent }
-    - { name: Wash sofa covers,             for: parent }
+    - { name: Clean under furniture,        for: parent, points: 15 }
+    - { name: Vacuum upholstery,            for: parent, points: 15 }
+    - { name: Wash sofa covers,             for: parent, points: 20 }
   Dusting:
-    - { name: Dust ceiling fans,            for: parent }
-    - { name: Dust vents,                   for: parent }
-    - { name: Wipe baseboards,              for: both,   selected: both }
-    - { name: Dust light fixtures,          for: parent }
+    - { name: Dust ceiling fans,            for: parent, points: 10 }
+    - { name: Dust vents,                   for: parent, points: 10 }
+    - { name: Wipe baseboards,              for: both,   selected: both, points: 15 }
+    - { name: Dust light fixtures,          for: parent, points: 10 }
   Windows:
-    - { name: Clean inside windows,         for: parent }
-    - { name: Wipe windowsills,             for: child }
+    - { name: Clean inside windows,         for: parent, points: 20 }
+    - { name: Wipe windowsills,             for: child, points: 10 }
   Laundry:
-    - { name: Clean the washing machine,    for: parent }
-    - { name: Wash blankets,                for: parent }
+    - { name: Clean the washing machine,    for: parent, points: 15 }
+    - { name: Wash blankets,                for: parent, points: 10 }
   Organization:
-    - { name: Donate unused items,          for: both }
-    - { name: Sort toys and books,          for: child,  selected: child }
+    - { name: Donate unused items,          for: both, points: 15 }
+    - { name: Sort toys and books,          for: child,  selected: child, points: 15 }
   Pets:
-    - { name: Deep-clean pet areas,         for: parent }
-    - { name: Check pet supplies,           for: parent }
+    - { name: Deep-clean pet areas,         for: parent, points: 20 }
+    - { name: Check pet supplies,           for: parent, points: 5 }
   Outdoors:
-    - { name: Clean patio furniture,        for: parent }
-    - { name: Tidy the garage,              for: parent }
+    - { name: Clean patio furniture,        for: parent, points: 15 }
+    - { name: Tidy the garage,              for: parent, points: 30 }
   Car:
-    - { name: Wash the car,                 for: both }
-    - { name: Vacuum the car,               for: child }
-    - { name: Check tire pressure,          for: parent }
+    - { name: Wash the car,                 for: both, points: 20 }
+    - { name: Vacuum the car,               for: child, points: 15 }
+    - { name: Check tire pressure,          for: parent, points: 5 }
   Home maintenance:
-    - { name: Check the HVAC filter,        for: parent }
-    - { name: Test smoke alarms,            for: parent }
-    - { name: Clean the trash cans,         for: parent }
+    - { name: Check the HVAC filter,        for: parent, points: 5 }
+    - { name: Test smoke alarms,            for: parent, points: 5 }
+    - { name: Clean the trash cans,         for: parent, points: 15 }
   Money:
-    - { name: Review the budget,            for: parent }
-    - { name: Set a savings goal,           for: child }
+    - { name: Review the budget,            for: parent, points: 15 }
+    - { name: Set a savings goal,           for: child, points: 10 }
   Life skills:
-    - { name: Plan and cook a family dinner, for: child }
-    - { name: Help make an appointment,     for: child }
+    - { name: Plan and cook a family dinner, for: child, points: 30 }
+    - { name: Help make an appointment,     for: child, points: 10 }
   Kindness & community:
-    - { name: Volunteer,                    for: both }
-    - { name: Donate outgrown clothes,      for: child }
+    - { name: Volunteer,                    for: both, points: 30 }
+    - { name: Donate outgrown clothes,      for: child, points: 15 }

@@ -30,7 +30,7 @@
       <span class="badge badge--source">Library</span>
       Changing the name, list, schedule or category saves a <strong>new Personal chore</strong>
       with your changes. This library chore stays on your board exactly as it is.
-      Changing only the day just updates this chore.
+      Changing only the day or the points just updates this chore.
     </p>
   <% end %>
 
@@ -69,6 +69,19 @@
     <%= f.label :weekday, "Day (weekly chores)", class: "field-label" %>
     <%= f.select :weekday, [["Any day", ""]] + Chore::WEEKDAYS.map { |number, name| [name, number] },
           {}, class: "day-select" %>
+  </div>
+
+  <% default_pts = chore.points_default(points_settings) %>
+  <div class="field">
+    <%= f.label :points, "Points", class: "field-label" %>
+    <%= f.number_field :points, class: "input input--points", min: 0, max: 999, step: 1, inputmode: "numeric",
+          placeholder: "Default: #{default_pts}" %>
+    <p class="form-hint">
+      Leave empty to use the default (<strong><%= default_pts %></strong>
+      <%= points_settings.by_schedule? ? "for #{chore.frequency} chores" : (chore.default_points ? "from the library" : "for #{chore.frequency} chores") %>).
+      A number here overrides it.
+    </p>
+    <%= f.hidden_field :default_points %>
   </div>
 
   <div class="field">

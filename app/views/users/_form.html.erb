@@ -58,6 +58,22 @@
     </fieldset>
   <% end %>
 
+  <%# Points goals: empty uses the family's; 0 = no goal %>
+  <fieldset class="field">
+    <legend class="field-label">Goals</legend>
+    <p class="form-hint">Points to aim for. Leave empty to use the family goal, or type 0 for no goal.</p>
+    <div class="points-schedule">
+      <% FamilySetting::GOAL_PERIODS.each do |period, info| %>
+        <% family = points_settings.goal_for(period) %>
+        <div>
+          <%= f.label info[:column], "Each #{period}", class: "field-label" %>
+          <%= f.number_field info[:column], class: "input input--points", min: 0, max: 99_999, step: 1,
+                placeholder: family ? "Family: #{number_with_delimiter(family)}" : "No goal" %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
   <%# PIN lock: only for parents (shown when "Parent" is picked; see chores.css) %>
   <fieldset class="field field--pin">
     <legend class="field-label">PIN lock</legend>

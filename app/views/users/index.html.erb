@@ -12,7 +12,7 @@
           <strong><%= user.name %></strong>
           <small>
             <%= user.role_label %><% if user.pin_required? %> &middot; <span class="pin-badge"><%= icon(:lock) %> PIN</span><% end %> &middot;
-            <%= pluralize(@done_counts[user.id].to_i, "chore") %> done so far
+            <%= pluralize(@done_counts[user.id].to_i, "chore") %> &middot; <%= number_with_delimiter(@points_by_user[user.id].to_i) %> points so far
           </small>
         </div>
         <div class="row-actions">
@@ -35,6 +35,46 @@
 <div class="form-actions">
   <%= link_to "+ Add a person", new_user_path, class: "btn-primary", data: { turbo_frame: "modal" } %>
 </div>
+
+<%# How chores earn points %>
+<section class="points-card" aria-labelledby="points-title">
+  <h2 id="points-title">Points and goals</h2>
+  <p class="form-hint">Everyone earns points when they check off a chore. A chore with its own chosen points always uses those.</p>
+  <%= form_with model: points_settings, url: points_settings_path, method: :patch, class: "points-form" do |f| %>
+    <div class="choices">
+      <% FamilySetting::POINTS_MODES.each do |value, label| %>
+        <label class="choice">
+          <%= f.radio_button :points_mode, value %>
+          <span class="choice-body">
+            <strong><%= label %></strong>
+            <small><%= value == "chore" ? "Library chores are worth different amounts (Make bed 5, Clean the oven 30). Your own chores use the schedule values below." : "Every chore is worth the same for its schedule." %></small>
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <div class="points-schedule">
+      <% { daily_points: "Daily", weekly_points: "Weekly", monthly_points: "Monthly" }.each do |field, label| %>
+        <div>
+          <%= f.label field, "#{label} chores", class: "field-label" %>
+          <%= f.number_field field, class: "input input--points", min: 0, max: 999, step: 1, required: true %>
+        </div>
+      <% end %>
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">Family goals</legend>
+      <p class="form-hint">How many points everyone aims for. Leave one empty for no goal. Each person can have their own goals too (pencil &rarr; Goals).</p>
+      <div class="points-schedule">
+        <% FamilySetting::GOAL_PERIODS.each do |period, info| %>
+          <div>
+            <%= f.label info[:column], "Each #{period}", class: "field-label" %>
+            <%= f.number_field info[:column], class: "input input--points", min: 1, max: 99_999, step: 1, placeholder: "No goal" %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+    <div class="form-actions"><%= f.submit "Save points and goals", class: "btn-primary" %></div>
+  <% end %>
+</section>
 
 <% if @archived_users.any? %>
   <section class="archived" aria-labelledby="archived-title">

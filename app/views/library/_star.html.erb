@@ -1,0 +1,11 @@
+<%# locals: (row:, view:) %>
+<%# ☆ / ★ for a chore on your board (whoever is picked has their own stars). %>
+<% if current_user && row[:chore_id] %>
+  <% starred = row[:favorite] %>
+  <%= button_to library_favorite_path, method: :post, params: { chore_id: row[:chore_id] }.merge(view),
+        class: "star-btn#{" is-starred" if starred}", form: { class: "star-form" },
+        title: (starred ? "Favorite" : "Make a favorite"), aria: { pressed: starred,
+        label: starred ? "Remove #{row[:name]} from #{current_user.name}'s favorites" : "Star #{row[:name]} as one of #{current_user.name}'s favorites" } do %>
+    <span aria-hidden="true"><%= starred ? "★" : "☆" %></span>
+  <% end %>
+<% end %>

@@ -100,11 +100,11 @@
             <%= type_icon(row[:type]) %>
             <span><%= row[:name] %></span>
             <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
-            <% if row[:favorite] %><span class="lib-fav" title="<%= current_user.name %>'s favorite">&#9733;<span class="visually-hidden">(favorite)</span></span><% end %>
           </h3>
           <div class="lib-meta">
             <span class="badge tone--<%= list_color(row[:role]) %>"><%= Chore::LISTS[row[:role]] %></span>
             <span class="badge badge--plain"><%= row[:frequency].capitalize %></span>
+            <span class="badge badge--points"><%= row[:worth] %> pts</span>
             <% if row[:category] %><span class="badge badge--plain"><%= row[:category] %></span><% end %>
           </div>
         </div>

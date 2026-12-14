@@ -1,4 +1,5 @@
 <%= turbo_frame_tag "board", data: { turbo_action: "advance" } do %>
+  <%= render "chores/goals", user: current_user if current_user %>
   <nav class="tabs" aria-label="Chore schedule">
     <% @board.each do |frequency, lists| %>
       <% tab_chores = lists.values.flatten %>

@@ -18,7 +18,8 @@ class ChoreCatalog
         categories.filter_map do |category, chores|
           items = Array(chores).filter_map do |chore|
             next unless WHO.fetch(chore["for"].to_s, []).include?(role)
-            { name: chore["name"].to_s, checked: WHO.fetch(chore["selected"].to_s, []).include?(role) }
+            { name: chore["name"].to_s, checked: WHO.fetch(chore["selected"].to_s, []).include?(role),
+              points: chore["points"].to_i.nonzero? }
           end
           { category: category.to_s, items: items } if items.any?
         end
@@ -36,7 +37,7 @@ class ChoreCatalog
         groups.flat_map do |group|
           group[:items].map do |item|
             { name: item[:name], category: group[:category], role: role,
-              frequency: frequency, popular: item[:checked] }
+              frequency: frequency, popular: item[:checked], points: item[:points] }
           end
         end
       end

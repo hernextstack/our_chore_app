@@ -13,6 +13,8 @@
   </nav>
 </header>
 
+<%= render "dashboard/leaderboard" %>
+
 <%= form_with url: dashboard_path, method: :get, class: "time-filter", data: { turbo_action: "advance" } do %>
   <div class="library-field">
     <label for="dash-range">Time range</label>
@@ -169,6 +171,8 @@
       <% end %>
     </section>
 
+    <%# People and points stacked in one column %>
+    <div class="dash-stack">
     <%# ---------- Who does the most ---------- %>
     <% person_max = @by_person.first&.last.to_i %>
     <section class="chart-card" aria-labelledby="chart-people">
@@ -206,6 +210,37 @@
       </ol>
       <% end %>
     </section>
+
+    <%# ---------- Points earned ---------- %>
+    <% points_max = @points_by_person.first&.last.to_i %>
+    <section class="chart-card" aria-labelledby="chart-points">
+      <h2 id="chart-points">Points earned</h2>
+      <p class="chart-sub"><%= number_with_delimiter(@total_points) %> points in total. Chores are worth what they were when they were done.</p>
+      <% if @chart == "pie" %>
+        <%= pie_chart(@points_by_person.map { |user, total| { label: user.name, value: total, color: "var(--c-#{user.color})" } },
+                      label: "Points earned by each person") %>
+      <% else %>
+        <ol class="hbars" aria-label="Points earned by each person">
+          <% @points_by_person.each do |user, total| %>
+            <li class="hbar" tabindex="0" aria-label="<%= user.name %>: <%= number_with_delimiter(total) %> points">
+              <span class="hbar-label hbar-label--person tone--<%= user.color %>">
+                <%= avatar_tag(user, size: :sm) %>
+                <span><%= user.name %><small><%= user.role_label %></small></span>
+              </span>
+              <span class="hbar-track">
+                <span class="hbar-fill" style="width: <%= bar_percent(total, points_max) %>%"></span>
+                <span class="hbar-value"><%= number_with_delimiter(total) %></span>
+              </span>
+              <span class="viz-tip" role="tooltip">
+                <strong><%= number_with_delimiter(total) %> points</strong>
+                <span class="viz-tip-title"><%= user.name %></span>
+              </span>
+            </li>
+          <% end %>
+        </ol>
+      <% end %>
+    </section>
+    </div>
 
   </div>
 <% end %>

@@ -37,6 +37,16 @@ class User < ApplicationRecord
   validates :avatar, inclusion: { in: AVATARS, message: "must be one of the choices" }, allow_blank: true
   validate :family_keeps_a_parent, on: :update
   validate :pin_is_four_digits
+  validates :weekly_goal, :monthly_goal, :yearly_goal,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 99_999 }, allow_nil: true
+
+  # This person's points goal for "week" / "month" / "year".
+  # Their own number wins; empty uses the family default; 0 means no goal.
+  def goal_for(period, settings = FamilySetting.current)
+    own = self[FamilySetting::GOAL_PERIODS.fetch(period)[:column]]
+    goal = own.nil? ? settings.goal_for(period) : own
+    goal.to_i.positive? ? goal : nil
+  end
 
   default_scope { order(:position, :id) }
 

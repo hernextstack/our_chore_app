@@ -19,6 +19,8 @@ class DashboardController < ApplicationController
   }.freeze
 
   def show
+    build_leaderboard
+
     # Bars or Pie, remembered on this device.
     session[:dashboard_chart] = params[:chart] if CHART_STYLES.key?(params[:chart])
     @chart = CHART_STYLES.key?(session[:dashboard_chart]) ? session[:dashboard_chart] : "bars"
@@ -54,6 +56,13 @@ class DashboardController < ApplicationController
     people = User.where(id: person_counts.keys).index_by(&:id)
     @by_person = person_counts.map { |id, count| [people[id], count] }
                               .sort_by { |user, count| [-count, user.position.to_i] }
+    # Points earned (saved on each completion), same filters as above
+    points = history.group(:user_id).sum(:points)
+    point_people = User.where(id: points.keys).index_by(&:id)
+    @points_by_person = points.filter_map { |id, total| [point_people[id], total] if point_people[id] }
+                              .sort_by { |user, total| [-total, user.position.to_i] }
+    @total_points = points.values.sum
+
     @top_chore_for = history.group(:user_id, :chore_id).count
                             .group_by { |(user_id, _), _| user_id }
                             .transform_values { |rows| chores[rows.max_by(&:last).first.last] }
@@ -63,6 +72,25 @@ class DashboardController < ApplicationController
   end
 
   private
+
+  # Leaderboard: everyone ranked by points this week / month / year (remembered
+  # on this device). Counts every chore: the time range and ★ Favorites filters
+  # don't apply here.
+  def build_leaderboard
+    periods = FamilySetting::GOAL_PERIODS
+    session[:leaderboard] = params[:board] if periods.key?(params[:board])
+    @board_period = periods.key?(session[:leaderboard]) ? session[:leaderboard] : "week"
+    earned = FamilySetting.points_in(@board_period)
+    settings = points_settings
+    rows = User.active.sort_by(&:position).map do |user|
+      { user: user, points: earned[user.id].to_i, goal: user.goal_for(@board_period, settings) }
+    end.sort_by.with_index { |row, i| [-row[:points], i] }
+    # Ties share a place (two people on 30 are both 1st)
+    rows.each_with_index do |row, i|
+      row[:rank] = i.positive? && rows[i - 1][:points] == row[:points] ? rows[i - 1][:rank] : i + 1
+    end
+    @leaderboard = rows
+  end
 
   # The chosen time range as [first day, last day], or [nil, nil] for all time.
   def time_range

@@ -54,6 +54,7 @@ class WelcomeController < ApplicationController
       return render :chores, status: :unprocessable_entity
     end
 
+    library_points = ChoreCatalog.rows.to_h { |r| [[r[:frequency], r[:role], r[:name].downcase], r[:points]] }
     Chore.transaction do
       picks.group_by { |frequency, role, _| [frequency, role] }.each_value do |rows|
         rows.each_with_index do |(frequency, role, name, weekday, category), i|
@@ -62,6 +63,7 @@ class WelcomeController < ApplicationController
             chore.weekday = weekday
             chore.category = category
             chore.source = category ? "library" : "personal" # "Add your own" chores have no category
+            chore.default_points = library_points[[frequency, role, name.downcase]]
           end
         end
       end

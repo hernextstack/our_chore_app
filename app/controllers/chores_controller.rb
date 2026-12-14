@@ -20,7 +20,8 @@ class ChoresController < ApplicationController
     @from_library = template.present?
     @chore = Chore.new(
       name: template&.dig(:name), role: template&.dig(:role) || "child",
-      frequency: template&.dig(:frequency) || "daily", category: template&.dig(:category)
+      frequency: template&.dig(:frequency) || "daily", category: template&.dig(:category),
+      default_points: template&.dig(:points)
     )
   end
 
@@ -163,14 +164,14 @@ class ChoresController < ApplicationController
   end
 
   def chore_params
-    params.require(:chore).permit(:name, :role, :frequency, :weekday, :category)
+    params.require(:chore).permit(:name, :role, :frequency, :weekday, :category, :points, :default_points)
   end
 
   # Part of update: make a new Personal chore from the edited Library chore,
   # and leave the Library chore untouched.
   def save_as_personal_copy
     library_name = @chore.name_was
-    copy = Chore.new(@chore.attributes.slice("name", "role", "frequency", "category", "weekday").merge(source: "personal"))
+    copy = Chore.new(@chore.attributes.slice("name", "role", "frequency", "category", "weekday", "points", "default_points").merge(source: "personal"))
     copy.display_order = next_display_order(copy)
 
     if copy.save
@@ -231,6 +232,8 @@ class ChoresController < ApplicationController
   # @last_done – { chore_id => most recent ChoreCompletion }, for "Last done ..."
   def load_board
     @favorite_ids = favorite_ids
+    @points_by_user = ChoreCompletion.group(:user_id).sum(:points)
+    @goal_points = FamilySetting::GOAL_PERIODS.keys.index_with { |period| FamilySetting.points_in(period) }
     @period = current_period
     @users = User.active.to_a
     @fav_only = favorites_only?(:board)

@@ -1,0 +1,29 @@
+<%# locals: (user:) %>
+<%# The picked person's progress toward their week / month / year points goals. %>
+<% goals = FamilySetting::GOAL_PERIODS.filter_map do |period, info|
+     goal = user.goal_for(period, points_settings)
+     [info[:label], @goal_points[period][user.id].to_i, goal] if goal
+   end %>
+<% if goals.any? %>
+  <section class="goals tone--<%= user.color %>" aria-label="<%= user.name %>'s goals">
+    <h2 class="goals-title"><%= user.name %>'s goals</h2>
+    <div class="goals-list">
+      <% goals.each do |label, earned, goal| %>
+        <% done = earned >= goal %>
+        <div class="goal<%= " is-done" if done %>">
+          <div class="goal-head">
+            <span class="goal-label"><%= label %></span>
+            <span class="goal-count"><strong><%= number_with_delimiter(earned) %></strong> / <%= number_with_delimiter(goal) %> pts</span>
+          </div>
+          <div class="meter" role="progressbar" aria-label="<%= label %> goal" aria-valuemin="0"
+               aria-valuemax="<%= goal %>" aria-valuenow="<%= [earned, goal].min %>">
+            <span class="meter-fill" style="width: <%= [earned * 100.0 / goal, 100].min.round(1) %>%"></span>
+          </div>
+          <p class="goal-note">
+            <%= done ? "\u{1F389} Goal reached!" : "#{number_with_delimiter(goal - earned)} to go" %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

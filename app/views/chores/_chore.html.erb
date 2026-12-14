@@ -22,6 +22,8 @@
       <span class="chore-last">Last done by <%= last.user.name %> on <%= short_date(last.completed_at) %></span>
     <% end %>
   </span>
+  <% pts = done ? chore.current_completion.points : chore.effective_points(points_settings) %>
+  <span class="chore-points" title="<%= done ? "Points earned" : "Points" %>">+<%= pts %><span class="visually-hidden"> points</span></span>
   <% if chore.day_name %>
     <span class="chore-day<%= " is-today" if due %>"><%= due ? "Due today" : "#{chore.day_name}s" %></span>
   <% end %>

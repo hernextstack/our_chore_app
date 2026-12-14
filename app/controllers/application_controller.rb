@@ -1,6 +1,6 @@
 class ApplicationController < ActionController::Base
   helper_method :current_user, :can_manage_family?, :current_theme, :in_modal?,
-                :pin_unlocked?, :session_active?, :favorite_ids
+                :pin_unlocked?, :session_active?, :favorite_ids, :points_settings
 
   private
 
@@ -34,6 +34,11 @@ class ApplicationController < ActionController::Base
   def current_theme
     theme = cookies[:theme]
     ThemesController::THEMES.key?(theme) ? theme : ThemesController::DEFAULT_THEME
+  end
+
+  # The family's points setting (loaded once per page).
+  def points_settings
+    @points_settings ||= FamilySetting.current
   end
 
   # Chore ids the picked person starred (empty if nobody is picked).

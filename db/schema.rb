@@ -10,13 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_14_070000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_14_090000) do
   create_table "chore_completions", force: :cascade do |t|
     t.integer "chore_id", null: false
     t.integer "user_id", null: false
     t.datetime "completed_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "points", default: 0, null: false
     t.index ["chore_id", "completed_at"], name: "index_chore_completions_on_chore_id_and_completed_at"
     t.index ["chore_id"], name: "index_chore_completions_on_chore_id"
     t.index ["user_id", "completed_at"], name: "index_chore_completions_on_user_id_and_completed_at"
@@ -34,7 +35,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_070000) do
     t.integer "weekday"
     t.string "category"
     t.string "source", default: "personal", null: false
+    t.integer "default_points"
+    t.integer "points"
     t.index ["current_completion_id"], name: "index_chores_on_current_completion_id"
+  end
+
+  create_table "family_settings", force: :cascade do |t|
+    t.string "points_mode", default: "chore", null: false
+    t.integer "daily_points", default: 5, null: false
+    t.integer "weekly_points", default: 15, null: false
+    t.integer "monthly_points", default: 30, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "weekly_goal", default: 20
+    t.integer "monthly_goal", default: 80
+    t.integer "yearly_goal", default: 1000
   end
 
   create_table "favorites", force: :cascade do |t|
@@ -58,6 +73,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_070000) do
     t.string "avatar"
     t.boolean "pin_locked", default: false, null: false
     t.string "pin_digest"
+    t.integer "weekly_goal"
+    t.integer "monthly_goal"
+    t.integer "yearly_goal"
     t.index "lower(name)", name: "index_users_on_lower_name", unique: true
     t.index ["archived_at"], name: "index_users_on_archived_at"
   end
