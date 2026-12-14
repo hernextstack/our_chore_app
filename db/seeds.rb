@@ -1,31 +1,22 @@
-# Starter data. Safe to run more than once: nothing is added twice.
+# Starter chores for a brand-new app. Safe to run more than once: nothing is
+# added twice. People are NOT created here: the first visit to the app opens
+# a welcome screen where you add your own family.
+#
 #   bin/rails db:seed
+#
+# Change these to suit your household.
 
-puts "Seeding family"
-[
-  { name: "Mom",    role: "parent", color: "coral" },
-  { name: "Aurora", role: "child",  color: "sage" },
-  { name: "Bear",   role: "child",  color: "lavender" }
-].each_with_index do |attrs, position|
-  User.find_or_create_by!(name: attrs[:name]) do |user|
-    user.role = attrs[:role]
-    user.color = attrs[:color]
-    user.position = position
-  end
-end
-
-puts "Seeding chores"
+puts "Adding starter chores"
 {
   "parent" => {
-    "daily"   => ["Make bed", "Laundry", "Dishes", "Workout", "Drink Smoothie",
-                  "Drink Collagen", "Breathe", "Wet noddle"],
-    "weekly"  => ["Clean car", "Clean sofa covers", "Towels", "Clean Bedding"],
-    "monthly" => ["Clean pantry"]
+    "daily"   => ["Make bed", "Dishes", "Laundry", "Cook dinner"],
+    "weekly"  => ["Grocery shopping", "Clean bathrooms", "Change bed sheets", "Take out trash"],
+    "monthly" => ["Clean the fridge", "Wipe baseboards"]
   },
   "child" => {
-    "daily"   => ["Upstairs bathroom", "Pickup room", "Downstairs bathroom"],
-    "weekly"  => ["Dust", "Vacuum downstairs", "Bathroom", "Vacuum upstairs"],
-    "monthly" => ["Baseboards", "Clean out room"]
+    "daily"   => ["Make bed", "Tidy room", "Set the table"],
+    "weekly"  => ["Vacuum room", "Take out recycling", "Dust"],
+    "monthly" => ["Clean out closet", "Sort toys and books"]
   }
 }.each do |role, by_frequency|
   by_frequency.each do |frequency, names|

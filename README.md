@@ -1,24 +1,86 @@
-# README
+# Our Chore App
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+**A free, open-source chore chart for families.** Parents and kids each get their own list, tap a chore to check it off, and see who's been pitching in. No subscription, no ads. Run it yourself.
 
-Things you may want to cover:
+> *You bring the curiosity. I'll bring the technical knowledge. Together, we'll figure it out.*
+> A [HerNextStack](https://github.com/hernextstack) project.
 
-* Ruby version
+![The chore board, as a kid sees it](docs/screenshots/chores-kid.png)
 
-* System dependencies
+## Why
 
-* Configuration
+Chore apps often cost $5–10 a month. This one is free, and the code is yours to copy, change and run for your own family.
 
-* Database creation
+## What it does
 
-* Database initialization
+**The chore board**
+- **Today / This week / This month** tabs, each with a progress bar
+- A **Parent list** and a **Kid list**. Kids see only the Kid list, parents only the Parent list
+- Pick **who's here**, then tap a chore to check it off ("Done by Maya") and tap again to undo
+- Kids can't undo someone else's chore. Parents can undo anything
+- **Start fresh** (parents only) unchecks a section for the next day, week or month, and keeps the history
 
-* How to run the test suite
+**Your family**
+- A **welcome screen** walks you through setup the first time: add yourself, then everyone else
+- Each person has a **name, role (parent or kid), color and avatar**
+- **Archive** someone to hide them but keep their history, or **delete** them for good
 
-* Services (job queues, cache servers, search engines, etc.)
+![The family page](docs/screenshots/family.png)
 
-* Deployment instructions
+**History and dashboard**
+- Every completed chore is saved: who did it, and when
+- **All chores** lists every chore and everyone who has done it
+- The **Dashboard** graphs chores per month, the most-done chores, and who's doing the most
 
-* ...
+![The dashboard](docs/screenshots/dashboard.png)
+
+It also works on phones and tablets (great on a fridge tablet) and has a dark mode.
+
+## Run it on your computer
+
+You'll need:
+- **Ruby 3.2.4**. A version manager such as [rbenv](https://github.com/rbenv/rbenv) makes installing it easy.
+- **PostgreSQL**, the database. On a Mac, [Postgres.app](https://postgresapp.com) is the simplest option.
+
+Then, in Terminal:
+
+```sh
+git clone https://github.com/hernextstack/our_chore_app.git
+cd our_chore_app
+bin/setup    # installs everything and creates the database
+bin/dev      # starts the app
+```
+
+Open **http://localhost:3000** and the welcome screen will guide you from there.
+
+<img src="docs/screenshots/welcome.png" alt="The welcome screen" width="600">
+
+The app starts with a few example chores. To change them, edit `db/seeds.rb` before running `bin/setup`.
+
+> **Coming soon:** a one-command setup script so anyone can launch their own copy online, no coding needed.
+
+## Make it yours
+
+| To change… | Look in… |
+|---|---|
+| Colors, fonts and the overall look | `app/assets/stylesheets/chores.css` (colors are at the top) |
+| The avatar choices | `AVATARS` in `app/models/user.rb` |
+| The starter chores | `db/seeds.rb` |
+| Your time zone (for "today" and dates) | `config.time_zone` in `config/application.rb` |
+
+## How it's built
+
+- **[Ruby on Rails](https://rubyonrails.org) 7.1** with **PostgreSQL**
+- **[Turbo](https://turbo.hotwired.dev)**, so checking off a chore updates the page instantly without a reload
+- Plain CSS: no CSS framework and no charting library. The dashboard graphs are HTML and CSS
+
+The main pieces:
+- `User`: a person, with a role (`parent` or `child`), color, avatar, and optional archive date
+- `Chore`: a chore, with a schedule (`daily` / `weekly` / `monthly`) and which list it's on
+- `ChoreCompletion`: one row each time someone finishes a chore. This is the history
+
+## License
+
+[MIT](LICENSE). Free to use, copy, change and share.
+
+Made with care by [HerNextStack](https://github.com/hernextstack).
