@@ -41,17 +41,17 @@ class ChoresController < ApplicationController
     @history_count = @chore.completions.count
   end
 
-  # Editing a library chore's name, list, schedule or category makes it the
-  # family's own personal chore. The library itself never changes.
+  # Editing a Personal chore just updates it.
+  # Editing a Library chore's name, list, schedule or category creates a NEW
+  # Personal chore with those changes; the Library chore stays exactly as it
+  # was (history included). Changing only its day updates it in place.
   def update
     @chore.assign_attributes(chore_params)
-    became_personal = @chore.library? && (@chore.changed & Chore::DEFINING_FIELDS).any?
-    @chore.source = "personal" if became_personal
-    @chore.display_order = next_display_order(@chore) if @chore.role_changed? || @chore.frequency_changed?
+    return save_as_personal_copy if @chore.library? && (@chore.changed & Chore::DEFINING_FIELDS).any?
 
+    @chore.display_order = next_display_order(@chore) if @chore.role_changed? || @chore.frequency_changed?
     @chore.save!
-    note = became_personal ? " It's now one of your personal chores." : ""
-    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was saved.#{note}", status: :see_other
+    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was saved.", status: :see_other
   rescue ActiveRecord::RecordInvalid
     @history_count = @chore.completions.count
     @duplicate = find_duplicate(@chore)
@@ -148,6 +148,30 @@ class ChoresController < ApplicationController
     params.require(:chore).permit(:name, :role, :frequency, :weekday, :category)
   end
 
+  # Part of update: make a new Personal chore from the edited Library chore,
+  # and leave the Library chore untouched.
+  def save_as_personal_copy
+    library_name = @chore.name_was
+    copy = Chore.new(@chore.attributes.slice("name", "role", "frequency", "category", "weekday").merge(source: "personal"))
+    copy.display_order = next_display_order(copy)
+
+    if copy.save
+      redirect_to return_path, status: :see_other,
+                  notice: "Saved as your own chore \u201C#{copy.name}\u201D. The library chore \u201C#{library_name}\u201D is unchanged."
+    else
+      # Show the problem on this edit form, e.g. the name is still the same as
+      # the library chore's on the same list and schedule.
+      same_as_original = copy.name.casecmp?(library_name) && !@chore.role_changed? && !@chore.frequency_changed?
+      copy.errors.each do |error|
+        message = same_as_original && error.attribute == :name ? "needs to be different from the library chore's to make your own version" : error.message
+        @chore.errors.add(error.attribute, message)
+      end
+      @history_count = @chore.completions.count
+      @duplicate = find_duplicate(@chore) unless same_as_original
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   # When the name is already taken, the chore that has it (so the form can
   # link straight to it).
   def find_duplicate(chore)
@@ -198,10 +222,13 @@ class ChoresController < ApplicationController
         frequency == "weekly" ? list.sort_by.with_index { |chore, i| [chore.weekday || 7, i] } : list
       end
     end
+    # The most recent completion of each chore (works on any database).
+    latest = ChoreCompletion.group(:chore_id).maximum(:completed_at)
     @last_done = ChoreCompletion
-      .select("DISTINCT ON (chore_id) chore_completions.*")
-      .order(:chore_id, completed_at: :desc)
+      .where(chore_id: latest.keys, completed_at: latest.values)
       .includes(:user)
+      .order(:completed_at)
       .index_by(&:chore_id)
+      .select { |chore_id, completion| completion.completed_at == latest[chore_id] }
   end
 end

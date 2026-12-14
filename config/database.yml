@@ -1,25 +1,25 @@
-# SQLite. Versions 3.8.0 and up are supported.
-#   gem install sqlite3
+# SQLite: each database is a single file in the storage/ folder.
+# There's no database server to install or run.
 #
-#   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem 'sqlite3'
-#
+# storage/ is kept out of git (see .gitignore), so family data is never
+# committed. In production the storage/ folder lives on a saved disk
+# (a Fly volume), so the data survives restarts and new deploys.
 default: &default
-  adapter: postgresql
+  adapter: sqlite3
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
 
 development:
   <<: *default
-  database: our_chore_app_development
+  database: storage/development.sqlite3
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: our_chore_app_test
+  database: storage/test.sqlite3
 
 production:
   <<: *default
-  database: our_chore_app_production
+  database: storage/production.sqlite3

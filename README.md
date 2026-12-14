@@ -42,7 +42,6 @@ It also works on phones and tablets (great on a fridge tablet), and comes with *
 
 You'll need:
 - **Ruby 3.2.4**. A version manager such as [rbenv](https://github.com/rbenv/rbenv) makes installing it easy.
-- **PostgreSQL**, the database. On a Mac, [Postgres.app](https://postgresapp.com) is the simplest option.
 
 Then, in Terminal:
 
@@ -59,7 +58,9 @@ Open **http://localhost:3000** and the welcome screen will guide you from there.
 
 The chore ideas offered during setup live in `config/chore_catalog.yml`. Edit that file to change them.
 
-> **Coming soon:** a one-command setup script so anyone can launch their own copy online, no coding needed.
+No database to install: the app keeps everything in a single SQLite file in `storage/`.
+
+> **Coming soon:** a one-command setup script so anyone can launch their own copy online for free (on Fly.io's free plan), no coding needed.
 
 ## Make it yours
 
@@ -74,7 +75,7 @@ The chore ideas offered during setup live in `config/chore_catalog.yml`. Edit th
 
 ## How it's built
 
-- **[Ruby on Rails](https://rubyonrails.org) 7.1** with **PostgreSQL**
+- **[Ruby on Rails](https://rubyonrails.org) 7.1** with **SQLite**: the whole database is one file in `storage/`, so there's no database server to install, run or pay for
 - **[Turbo](https://turbo.hotwired.dev)**, so checking off a chore updates the page instantly without a reload
 - Plain CSS: no CSS framework and no charting library. The dashboard graphs are HTML and CSS
 

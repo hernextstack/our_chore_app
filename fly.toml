@@ -9,8 +9,14 @@ console_command = '/rails/bin/rails console'
 
 [build]
 
-[deploy]
-  release_command = './bin/rails db:prepare'
+# The database is a SQLite file on the saved disk below, so it's prepared
+# when the app starts (see bin/docker-entrypoint), not in a release step.
+
+# The saved disk (Fly volume) holding storage/, where the database file lives.
+# Create it once with:  fly volumes create data --region dfw --size 1
+[mounts]
+  source = 'data'
+  destination = '/rails/storage'
 
 [http_service]
   internal_port = 3000
@@ -21,7 +27,7 @@ console_command = '/rails/bin/rails console'
   processes = ['app']
 
 [[vm]]
-  memory = '1gb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
 

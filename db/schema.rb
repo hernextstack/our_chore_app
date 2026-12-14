@@ -11,12 +11,9 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.1].define(version: 2026_12_14_050000) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
-
   create_table "chore_completions", force: :cascade do |t|
-    t.bigint "chore_id", null: false
-    t.bigint "user_id", null: false
+    t.integer "chore_id", null: false
+    t.integer "user_id", null: false
     t.datetime "completed_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -33,7 +30,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_050000) do
     t.datetime "updated_at", null: false
     t.integer "display_order"
     t.string "role", default: "child", null: false
-    t.bigint "current_completion_id"
+    t.integer "current_completion_id"
     t.integer "weekday"
     t.string "category"
     t.string "source", default: "personal", null: false
@@ -49,7 +46,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_050000) do
     t.string "color", default: "coral", null: false
     t.datetime "archived_at"
     t.string "avatar"
-    t.index "lower((name)::text)", name: "index_users_on_lower_name", unique: true
+    t.index "lower(name)", name: "index_users_on_lower_name", unique: true
     t.index ["archived_at"], name: "index_users_on_archived_at"
   end
 

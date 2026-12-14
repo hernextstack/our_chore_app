@@ -8,7 +8,7 @@
   </p>
 </header>
 
-<%= render "form", chore: @chore, submit_label: "Save changes" %>
+<%= render "form", chore: @chore, submit_label: (@chore.library? ? "Save" : "Save changes") %>
 
 <section class="danger-zone" aria-labelledby="delete-title">
   <h2 id="delete-title">Delete this chore</h2>
