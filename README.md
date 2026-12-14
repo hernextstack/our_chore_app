@@ -1,6 +1,6 @@
 # Our Chore App
 
-**A free, open-source chore chart for families.** Parents and kids each get their own list, tap a chore to check it off, and see who's been pitching in. No subscription, no ads. Run it yourself.
+**A free, open-source chore chart for families.** Parents and kids each get their own list, tap a chore to check it off, earn points toward their goals, and see who's been pitching in. No subscription, no ads. Run it yourself.
 
 > *You bring the curiosity. I'll bring the technical knowledge. Together, we'll figure it out.*
 > A [HerNextStack](https://github.com/hernextstack) project.
@@ -21,6 +21,20 @@ Chore apps often cost $5–10 a month. This one is free, and the code is yours t
 - Unchecked chores show when they were last done ("Last done by Leo on Sat, Dec 12")
 - **Weekly chores can have a day** (say, Saturdays). On that day they're marked **Due today**
 - **Start fresh** (parents only) unchecks a section for the next day, week or month, and keeps the history
+- Each chore shows its points (**+5**), and **"Who's here?"** shows everyone's total
+- **☆ Favorites:** anyone can star the chores they care about. Each person has their own stars, and a **★ Favorites** button on the chore board, All chores, Library and Dashboard shows just those
+
+### Points and goals
+Everyone, kids and parents, earns points for each chore they check off.
+
+- **Each chore is worth its own points.** Library chores come with a value based on the chore itself: 2 for tiny habits (Brush teeth), 5 for quick jobs (Make bed), 10–15 for moderate ones, up to 30 for deep cleans (Clean the oven)
+- **Or by schedule:** on the Family page, parents can switch to one value per schedule instead (say, daily 5, weekly 15, monthly 30)
+- **Any chore can have its own number.** Type it in the chore's **Points** box to override the default, or clear it to go back
+- Points are saved when a chore is done, so changing a chore's points later never changes the past
+- **Goals:** a family goal for each week, month and year (20, 80 and 1,000 to start). Each person can have their own goals instead, or none
+- Whoever is picked sees their **progress toward each goal** on the chore board, and a 🎉 when they reach it
+
+![Goal progress on the chore board](docs/screenshots/goals.png)
 
 ### Parent PIN
 Kids share the tablet, so parents can lock their account with a **4-digit PIN**.
@@ -39,6 +53,7 @@ Kids share the tablet, so parents can lock their account with a **4-digit PIN**.
   2. **Pick your chores** from a library of about 130, grouped by category, including life skills like cooking and budgeting. The most common ones are already picked, and you can type your own
 - Each person has a **name, role (parent or kid), color and avatar**
 - **Archive** someone to hide them but keep their history, or **delete** them for good
+- The Family page also shows each person's chores and points so far, and holds the **Points and goals** settings
 
 <img src="docs/screenshots/welcome.png" alt="The welcome screen" width="600">
 
@@ -54,7 +69,8 @@ Kids share the tablet, so parents can lock their account with a **4-digit PIN**.
 - The **Chore library** (parents only) lists every chore that comes with the app plus your personal ones:
   - Filter by type, list, schedule and category, or search by name
   - Sort by chore, type, list, or whether it's already in your chores
-  - **+** adds a chore to your board, the pencil edits it (or makes your own copy), and the trash can takes it off
+  - Each chore shows how many points it's worth
+  - **+** adds a chore to your board, the pencil edits it (or makes your own copy), the trash can takes it off, and ☆ stars it as a favorite
 
 ![The chore library](docs/screenshots/library.png)
 
@@ -62,14 +78,21 @@ Kids share the tablet, so parents can lock their account with a **4-digit PIN**.
 
 ### History and dashboard
 - Every completed chore is saved: who did it, and when. "Start fresh" never erases it
-- **All chores** shows every chore and everyone who has done it. Sort by board order, name, or Library/Personal
-- The **Dashboard** graphs chores per month, the most-done chores (by schedule), and who's doing the most
+- **All chores** shows every chore, its points, and everyone who has done it. Sort by board order, name, or Library/Personal
+- The **Dashboard** starts with a **Leaderboard**: everyone ranked by points this week, month or year, with 🥇🥈🥉 and each person's progress toward their goal
+- Below it, graphs of chores done over time, the most-done chores (by schedule), who's doing the most, and points earned
+  - Show them as **Bars** or **Pie**
+  - Pick a **time range**: all time, today, this week, this month, this year, last year, or your own dates
+  - **★ Favorites** counts just the picked person's starred chores
+
+![The leaderboard](docs/screenshots/leaderboard.png)
 
 ![The dashboard](docs/screenshots/dashboard.png)
 
 ### Looks
 - **Girly** (the default), **Light** and **Dark** themes. Pick one at the top of any page; each device remembers its own
 - Works on phones and tablets (great on a fridge tablet)
+- Dropdown menus match the theme in Chrome and Edge. Other browsers show their usual menu
 
 ## Run it on your computer
 
@@ -119,6 +142,8 @@ fly ssh sftp get /rails/storage/production.sqlite3 chores-backup.sqlite3
 | The default theme | `DEFAULT_THEME` in `app/controllers/themes_controller.rb` |
 | Add a new theme | Copy a theme block in `chores.css`, then add its name to `THEMES` in `app/controllers/themes_controller.rb` |
 | The chore library (ideas offered during setup) | `config/chore_catalog.yml`, one readable line per chore |
+| How many points each library chore is worth | The `points:` on each line of `config/chore_catalog.yml` |
+| Points per schedule and family goals | The **Points and goals** box on the Family page (no code needed) |
 | The avatar choices | `AVATARS` in `app/models/user.rb` |
 | Your time zone (for "today" and dates) | `config.time_zone` in `config/application.rb` |
 
@@ -130,8 +155,11 @@ fly ssh sftp get /rails/storage/production.sqlite3 chores-backup.sqlite3
 
 The main pieces:
 - `User`: a person, with a role (`parent` or `child`), color, avatar, optional archive date, and (for parents) an optional PIN lock
-- `Chore`: a chore, with a schedule (`daily` / `weekly` / `monthly`, plus an optional day for weekly ones), which list it's on, a category, and its type (`library` or `personal`)
-- `ChoreCompletion`: one row each time someone finishes a chore. This is the history
+- `User` also has optional personal goals (`weekly_goal`, `monthly_goal`, `yearly_goal`)
+- `Chore`: a chore, with a schedule (`daily` / `weekly` / `monthly`, plus an optional day for weekly ones), which list it's on, a category, its type (`library` or `personal`), and its points (`default_points` from the library, `points` if you chose your own)
+- `ChoreCompletion`: one row each time someone finishes a chore, with the points earned. This is the history
+- `Favorite`: a chore someone starred
+- `FamilySetting`: the family's points mode, points per schedule, and default goals
 - `ChoreCatalog`: reads the chore library from `config/chore_catalog.yml`
 
 ## License
