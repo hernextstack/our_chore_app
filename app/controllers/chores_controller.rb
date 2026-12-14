@@ -24,15 +24,17 @@ class ChoresController < ApplicationController
     )
   end
 
+  # save! raises if something's wrong (e.g. the name is already on that
+  # list); the rescue shows the form again with the problem spelled out.
   def create
     @chore = Chore.new(chore_params.merge(source: "personal"))
     @chore.display_order = next_display_order(@chore)
-    if @chore.save
-      redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was added to the #{Chore::LISTS[@chore.role]}.", status: :see_other
-    else
-      @from_library = params[:from_library] == "1"
-      render :new, status: :unprocessable_entity
-    end
+    @chore.save!
+    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was added to the #{Chore::LISTS[@chore.role]}.", status: :see_other
+  rescue ActiveRecord::RecordInvalid
+    @from_library = params[:from_library] == "1"
+    @duplicate = find_duplicate(@chore)
+    render :new, status: :unprocessable_entity
   end
 
   def edit
@@ -47,25 +49,42 @@ class ChoresController < ApplicationController
     @chore.source = "personal" if became_personal
     @chore.display_order = next_display_order(@chore) if @chore.role_changed? || @chore.frequency_changed?
 
-    if @chore.save
-      note = became_personal ? " It's now one of your personal chores." : ""
-      redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was saved.#{note}", status: :see_other
-    else
-      @history_count = @chore.completions.count
-      render :edit, status: :unprocessable_entity
-    end
+    @chore.save!
+    note = became_personal ? " It's now one of your personal chores." : ""
+    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was saved.#{note}", status: :see_other
+  rescue ActiveRecord::RecordInvalid
+    @history_count = @chore.completions.count
+    @duplicate = find_duplicate(@chore)
+    render :edit, status: :unprocessable_entity
   end
 
   # Deletes the chore and its history (the page asks first).
   def destroy
     @chore.destroy!
-    redirect_to all_chores_path, notice: "\u201C#{@chore.name}\u201D was deleted.", status: :see_other
+    redirect_to return_path, notice: "\u201C#{@chore.name}\u201D was deleted.", status: :see_other
   end
 
   # "All chores": every chore, and everyone who has ever completed it.
+  # Sort choices on the All chores page (within each schedule section).
+  ALL_SORTS = {
+    "board"    => "Board order",
+    "name"     => "Name A\u2013Z",
+    "library"  => "Library first",
+    "personal" => "Personal first"
+  }.freeze
+
   def all
     @users = User.all.to_a
-    @chores_by_frequency = Chore.includes(current_completion: :user).group_by(&:frequency)
+    @sort = params[:sort].presence_in(ALL_SORTS.keys) || "board"
+    chores = Chore.includes(current_completion: :user).to_a
+    chores =
+      case @sort
+      when "name"     then chores.sort_by { |c| c.name.downcase }
+      when "library"  then chores.sort_by.with_index { |c, i| [c.library? ? 0 : 1, i] }
+      when "personal" then chores.sort_by.with_index { |c, i| [c.library? ? 1 : 0, i] }
+      else chores # board order
+      end
+    @chores_by_frequency = chores.group_by(&:frequency)
     @history = ChoreCompletion.includes(:user).order(completed_at: :desc).group_by(&:chore_id)
   end
 
@@ -107,6 +126,15 @@ class ChoresController < ApplicationController
 
   private
 
+  # Where to go after saving, cancelling or deleting: the page you came from
+  # (passed along as ?return_to=/library?...), or All chores. Only paths on
+  # this site are allowed.
+  def return_path
+    path = params[:return_to].to_s
+    path.start_with?("/") && !path.start_with?("//") ? path : all_chores_path
+  end
+  helper_method :return_path
+
   def require_parent
     return if current_user&.parent?
     redirect_to all_chores_path, alert: "Only parents can add or change chores."
@@ -118,6 +146,14 @@ class ChoresController < ApplicationController
 
   def chore_params
     params.require(:chore).permit(:name, :role, :frequency, :weekday, :category)
+  end
+
+  # When the name is already taken, the chore that has it (so the form can
+  # link straight to it).
+  def find_duplicate(chore)
+    return if chore.errors[:name].none? || chore.name.blank?
+    Chore.where(role: chore.role, frequency: chore.frequency)
+         .where("lower(name) = ?", chore.name.downcase).where.not(id: chore.id).first
   end
 
   # New and moved chores go to the end of their list.

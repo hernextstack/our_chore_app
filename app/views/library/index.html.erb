@@ -1,8 +1,8 @@
 <header class="page-head">
   <h1>Chore library</h1>
   <p class="lede">
-    Every chore that comes with the app, and which list it's for.
-    <% if current_user&.parent? %>Tap <strong>+</strong> to put one on your chore board, the pencil to make your own copy, or the trash can to take it off.<% end %>
+    Every chore that comes with the app, plus your own personal chores.
+    <% if current_user&.parent? %>Tap <strong>+</strong> to put one on your chore board, the pencil to make it your own, or the trash can to take it off.<% end %>
   </p>
 </header>
 
@@ -10,6 +10,16 @@
       data: { turbo_action: "advance" } do %>
   <input type="hidden" name="sort" value="<%= @sort %>">
   <input type="hidden" name="dir" value="<%= @dir %>">
+
+  <div class="library-field">
+    <label for="library-type">Type</label>
+    <select id="library-type" name="type" class="day-select" onchange="this.form.requestSubmit()">
+      <option value="">All types</option>
+      <% Chore::SOURCES.each do |key, label| %>
+        <option value="<%= key %>" <%= "selected" if @type == key %>><%= label %></option>
+      <% end %>
+    </select>
+  </div>
 
   <div class="library-field">
     <label for="library-role">List</label>
@@ -48,7 +58,7 @@
   </div>
 
   <button type="submit" class="btn-primary">Search</button>
-  <% if @role || @frequency || @category || @query.present? %>
+  <% if @type || @role || @frequency || @category || @query.present? %>
     <%= link_to "Clear", library_path(sort: @sort, dir: @dir), class: "btn-reset" %>
   <% end %>
 <% end %>
@@ -63,7 +73,7 @@
       active = @sort == key
       next_dir = active && @dir == "asc" ? "desc" : "asc"
       arrow = active ? (@dir == "asc" ? "↑" : "↓") : "↕"
-      link_to library_path(role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: key, dir: next_dir),
+      link_to library_path(type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: key, dir: next_dir),
               class: "sort-link#{" is-active" if active}",
               aria: { label: "Sort by #{label.downcase}#{", #{next_dir == "asc" ? "A to Z" : "Z to A"}" if key == "name"}" } do
         safe_join([label, tag.span(arrow, class: "sort-arrow", "aria-hidden": "true")])
@@ -75,6 +85,7 @@
     <table class="library-table">
       <thead>
         <tr>
+          <th scope="col" class="col-type" <%= tag.attributes(aria: { sort: aria_sort.call("type") }) %>><%= sort_header.call("type", "Type") %></th>
           <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("name") }) %>><%= sort_header.call("name", "Chore") %></th>
           <th scope="col">Category</th>
           <th scope="col" <%= tag.attributes(aria: { sort: aria_sort.call("role") }) %>><%= sort_header.call("role", "List") %></th>
@@ -85,11 +96,12 @@
       <tbody>
         <% @rows.each do |row| %>
           <tr>
+            <td class="col-type"><%= type_icon(row[:type]) %></td>
             <th scope="row">
               <%= row[:name] %>
               <% if row[:popular] %><span class="badge badge--plain">Popular</span><% end %>
             </th>
-            <td><%= row[:category] %></td>
+            <td><%= row[:category] || "\u2014" %></td>
             <td><span class="badge tone--<%= list_color(row[:role]) %>"><%= row[:role] == "parent" ? "Parent" : "Kid" %></span></td>
             <td><%= row[:frequency].capitalize %></td>
             <%= render "added_cell", row: row %>

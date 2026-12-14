@@ -18,13 +18,12 @@ class UsersController < ApplicationController
     @user = User.new(user_params)
     @user.position = User.next_position
 
-    if @user.save
-      # Setting up for the first time? The first parent is picked automatically.
-      session[:user_id] = @user.id if current_user.nil? && @user.parent?
-      redirect_to users_path, notice: "#{@user.name} was added."
-    else
-      render :new, status: :unprocessable_entity
-    end
+    @user.save!
+    # Setting up for the first time? The first parent is picked automatically.
+    session[:user_id] = @user.id if current_user.nil? && @user.parent?
+    redirect_to users_path, notice: "#{@user.name} was added."
+  rescue ActiveRecord::RecordInvalid
+    render :new, status: :unprocessable_entity
   end
 
   def edit
@@ -32,12 +31,11 @@ class UsersController < ApplicationController
   end
 
   def update
-    if @user.update(user_params)
-      redirect_to users_path, notice: "#{@user.name} was saved.", status: :see_other
-    else
-      @history_count = @user.chore_completions.count
-      render :edit, status: :unprocessable_entity
-    end
+    @user.update!(user_params)
+    redirect_to users_path, notice: "#{@user.name} was saved.", status: :see_other
+  rescue ActiveRecord::RecordInvalid
+    @history_count = @user.chore_completions.count
+    render :edit, status: :unprocessable_entity
   end
 
   # Archive: hide from the chore board and "Who's here?", keep their history.

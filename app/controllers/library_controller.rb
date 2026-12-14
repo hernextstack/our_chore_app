@@ -1,13 +1,13 @@
 # The Chore library: every chore that comes with the app (from
-# config/chore_catalog.yml).
-#   - Filter by list, schedule and category; search by name
-#   - Sort by chore, list, or whether it's already in your chores
+# config/chore_catalog.yml), plus the family's own Personal chores.
+#   - Filter by type, list, schedule and category; search by name
+#   - Sort by type, chore, list, or whether it's already in your chores
 #   - Parents can add a library chore to the family's chores, or remove it
 #
-#   /library?role=child&frequency=weekly&category=Bathroom&q=clean&sort=name&dir=asc
+#   /library?type=personal&role=child&frequency=weekly&category=Bathroom&q=clean&sort=name&dir=asc
 class LibraryController < ApplicationController
-  SORTS = %w[name role added].freeze
-  VIEW_PARAMS = %i[role frequency category q sort dir].freeze
+  SORTS = %w[type name role added].freeze
+  VIEW_PARAMS = %i[type role frequency category q sort dir].freeze
 
   def index
     load_rows
@@ -60,7 +60,9 @@ class LibraryController < ApplicationController
   # to the same view of the library).
   def respond_with_row(row)
     load_rows
-    @row = @all_rows.find { |r| r.values_at(:name, :role, :frequency) == row&.values_at(:name, :role, :frequency) }
+    @row = @all_rows.find do |r|
+      r[:type] == "library" && r.values_at(:name, :role, :frequency) == row&.values_at(:name, :role, :frequency)
+    end
     respond_to do |format|
       format.turbo_stream { @row ? render(:update_row) : head(:no_content) }
       format.html { redirect_to library_path(params.permit(*VIEW_PARAMS)), status: :see_other }
@@ -70,10 +72,9 @@ class LibraryController < ApplicationController
   # Builds @rows (filtered and sorted), @categories and the counts from the
   # page's filters.
   def load_rows
-    @categories = ChoreCatalog.rows.map { _1[:category] }.uniq.sort_by(&:downcase)
+    @type = params[:type].presence_in(Chore::SOURCES.keys)
     @role = params[:role].presence_in(Chore::LISTS.keys)
     @frequency = params[:frequency].presence_in(Chore::FREQUENCIES.keys)
-    @category = params[:category].presence_in(@categories)
     @query = params[:q].to_s.squish.first(60)
     @sort = params[:sort].presence_in(SORTS) || "name"
     @dir = params[:dir] == "desc" ? "desc" : "asc"
@@ -81,18 +82,32 @@ class LibraryController < ApplicationController
     # The family's library chores, keyed like library rows, with how many
     # times each has been done (shown when removing).
     times_done_by_id = Chore.left_joins(:completions).group(:id).count("chore_completions.id")
-    yours = {} # [name, list, schedule] => times done
+    yours = {} # [name, list, schedule] => { chore_id:, times_done: }
     Chore.where(source: "library").find_each do |chore|
       key = [chore.name.to_s.squish.downcase, chore.role, chore.frequency]
-      yours[key] = yours.fetch(key, 0) + times_done_by_id[chore.id].to_i
+      yours[key] ||= { chore_id: chore.id, times_done: 0 }
+      yours[key][:times_done] += times_done_by_id[chore.id].to_i
     end
-    @all_rows = ChoreCatalog.rows.map do |row|
-      key = [row[:name].downcase, row[:role], row[:frequency]]
-      row.merge(added: yours.key?(key), times_done: yours.fetch(key, 0))
+    library_rows = ChoreCatalog.rows.map do |row|
+      mine = yours[[row[:name].downcase, row[:role], row[:frequency]]]
+      row.merge(type: "library", added: mine.present?, chore_id: mine&.dig(:chore_id),
+                times_done: mine&.dig(:times_done).to_i)
     end
+
+    # The family's own Personal chores, shown alongside the library.
+    personal_rows = Chore.where(source: "personal").map do |chore|
+      { type: "personal", name: chore.name, category: chore.category, role: chore.role,
+        frequency: chore.frequency, popular: false, added: true, chore_id: chore.id,
+        times_done: times_done_by_id[chore.id].to_i }
+    end
+
+    @all_rows = library_rows + personal_rows
     @total = @all_rows.size
+    @categories = @all_rows.filter_map { _1[:category] }.uniq.sort_by(&:downcase)
+    @category = params[:category].presence_in(@categories)
 
     rows = @all_rows
+    rows = rows.select { |row| row[:type] == @type } if @type
     rows = rows.select { |row| row[:role] == @role } if @role
     rows = rows.select { |row| row[:frequency] == @frequency } if @frequency
     rows = rows.select { |row| row[:category] == @category } if @category
@@ -104,6 +119,7 @@ class LibraryController < ApplicationController
     role_order = Chore::LISTS.keys
     primary = lambda do |row|
       case @sort
+      when "type" then row[:type] == "library" ? 0 : 1 # Library first, then Personal
       when "role" then role_order.index(row[:role])
       when "added" then row[:added] ? 0 : 1 # already in your chores first
       else row[:name].downcase

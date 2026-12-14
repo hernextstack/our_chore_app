@@ -1,5 +1,6 @@
 <%# locals: (chore:, submit_label:, from_library: false) %>
 <%= form_with model: chore, class: "form-card chore-form" do |f| %>
+  <%= hidden_field_tag :return_to, return_path %>
   <% if chore.errors.any? %>
     <div class="form-errors" role="alert">
       <p>Please fix this:</p>
@@ -8,6 +9,12 @@
           <li><%= message %></li>
         <% end %>
       </ul>
+      <% if @duplicate %>
+        <p class="form-errors-link">
+          <%= link_to "Open \u201C#{@duplicate.name}\u201D (#{@duplicate.source_label.downcase} chore) \u2192",
+                edit_chore_path(@duplicate, return_to: return_path) %>
+        </p>
+      <% end %>
     </div>
   <% end %>
 
@@ -77,6 +84,6 @@
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn-primary" %>
-    <%= link_to "Cancel", all_chores_path, class: "btn-reset" %>
+    <%= link_to "Cancel", return_path, class: "btn-reset" %>
   </div>
 <% end %>

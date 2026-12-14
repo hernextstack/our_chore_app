@@ -1592,16 +1592,16 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 
 /* Phones: each row becomes a small card */
 @media (max-width: 560px) {
-  .library-table thead th:nth-child(2), .library-table thead th:nth-child(4) { display: none; }
+  .library-table thead th:nth-child(3), .library-table thead th:nth-child(5) { display: none; }
   .library-table thead tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .library-table thead th { position: static; padding: 0; border: 0; }
   .library-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .library-table tbody tr:last-child { border-bottom: 0; }
   .library-table tbody th, .library-table tbody td { padding: 0; border: 0; }
   .library-table tbody th { grid-column: 1 / -1; }
-  .library-table tbody td:nth-child(2) { color: var(--muted); font-size: .85rem; }
-  .library-table tbody td:nth-child(3) { grid-row: 2; grid-column: 2; }
-  .library-table tbody td:nth-child(4) { grid-column: 1; color: var(--muted); font-size: .85rem; }
+  .library-table tbody td:nth-child(3) { grid-column: 2; grid-row: 2; color: var(--muted); font-size: .85rem; }
+  .library-table tbody td:nth-child(4) { grid-column: 3; grid-row: 2; justify-self: end; }
+  .library-table tbody td:nth-child(5) { grid-column: 2; grid-row: 3; color: var(--muted); font-size: .85rem; }
   .nav-link { padding: 6px 4px; }
 }
 
@@ -1621,7 +1621,7 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
 .added-badge span { color: var(--done); }
 .not-added { color: var(--muted); font-size: .85rem; }
 @media (max-width: 560px) {
-  .library-table tbody td:nth-child(5) { grid-row: 3; grid-column: 2; justify-self: end; }
+  .library-table tbody td:nth-child(6) { grid-column: 3; grid-row: 3; justify-self: end; }
 }
 
 /* Library: "+ Add" button */
@@ -1710,3 +1710,57 @@ a.btn-reset { text-decoration: none; display: inline-flex; align-items: center; 
   font-weight: 800;
   font-size: .95rem;
 }
+
+/* ---------- Chore type icon (Library / Personal) ---------- */
+
+.all-name-text { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.type-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+.type-icon .icon { width: 15px; height: 15px; }
+.type-icon--library { background: var(--ink); color: var(--card); }
+.type-icon--personal { background: color-mix(in srgb, var(--brand) 16%, var(--card)); color: var(--brand); }
+
+/* All chores: sort bar */
+.sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -8px 0 24px;
+}
+.sort-bar-label { font-weight: 700; color: var(--muted); margin-right: 4px; }
+.sort-chip {
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .88rem;
+  text-decoration: none;
+}
+.sort-chip:hover { color: var(--ink); border-color: var(--muted); }
+.sort-chip.is-current { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.sort-chip:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.sort-bar-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.sort-bar-legend .icon { width: 15px; height: 15px; }
+.sort-bar-legend .icon:last-of-type { margin-left: 8px; }
+@media (max-width: 560px) { .sort-bar-legend { margin-left: 0; width: 100%; } }
+
+/* Library: Type column */
+.library-table .col-type { width: 1%; padding-right: 0; text-align: center; }
+@media (max-width: 560px) {
+  /* phones: type icon sits beside the name */
+  .library-table thead th.col-type { display: inline-flex; }
+  .library-table tbody td.col-type { grid-column: 1; grid-row: 1; width: auto; padding: 0; }
+  .library-table tbody tr { grid-template-columns: auto 1fr auto; }
+  .library-table tbody th { grid-column: 2 / -1; grid-row: 1; }
+}
+.form-errors-link { margin: 8px 0 0; font-weight: 700; }
+.form-errors-link a { color: var(--brand); }

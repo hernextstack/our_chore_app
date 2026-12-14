@@ -1,6 +1,6 @@
 <% name = @chore.name_was.presence || @chore.name %>
 <header class="page-head">
-  <%= link_to "← Back to all chores", all_chores_path, class: "back" %>
+  <%= link_to "← Back", return_path, class: "back" %>
   <h1>Edit &ldquo;<%= name %>&rdquo;</h1>
   <p class="lede">
     <span class="badge badge--source"><%= @chore.source_label %></span>
@@ -20,7 +20,8 @@
     warning = "Delete “#{name}”?"
     warning += " It's been done #{pluralize(@history_count, "time")}; that history will be erased too." if @history_count.positive?
   %>
-  <%= button_to chore_path(@chore), method: :delete, class: "btn-danger", form: { data: { turbo_confirm: warning } } do %>
+  <%= button_to chore_path(@chore), method: :delete, class: "btn-danger", params: { return_to: return_path },
+        form: { data: { turbo_confirm: warning } } do %>
     <%= icon(:trash) %> Delete chore
   <% end %>
 </section>

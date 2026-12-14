@@ -1,7 +1,7 @@
 <%# locals: (row:) %>
 <%
   # The page's current filters, so adding/removing keeps the same view.
-  view = { role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir }.compact
+  view = { type: @type, role: @role, frequency: @frequency, category: @category, q: @query.presence, sort: @sort, dir: @dir }.compact
   chore = { chore_name: row[:name], chore_role: row[:role], chore_frequency: row[:frequency] }
   list_name = Chore::LISTS[row[:role]]
   parent = current_user&.parent?
@@ -9,6 +9,27 @@
 <%# Buttons in order: add (or ✓) · edit a copy · remove %>
 <td id="<%= library_cell_id(row) %>">
   <div class="added-cell">
+  <% if row[:type] == "personal" %>
+    <%# Your own chore: ✓ · edit · delete %>
+    <span class="added-check" title="In your chores">
+      <span aria-hidden="true">&#10003;</span><span class="visually-hidden">Added</span>
+    </span>
+    <% if parent %>
+      <% back = library_path(view) %>
+      <%= link_to icon(:edit), edit_chore_path(row[:chore_id], return_to: back),
+            class: "icon-btn icon-btn--sm", title: "Edit your chore",
+            aria: { label: "Edit your #{row[:name]} chore" }, data: { turbo_frame: "_top" } %>
+      <%
+        warning = "Delete \u201C#{row[:name]}\u201D from the #{list_name}?"
+        warning += " It's been done #{pluralize(row[:times_done], "time")}; that history will be erased too." if row[:times_done].positive?
+      %>
+      <%= button_to chore_path(row[:chore_id]), method: :delete, class: "icon-btn icon-btn--sm icon-btn--danger",
+            params: { return_to: back }, form: { data: { turbo_confirm: warning, turbo_frame: "_top" } },
+            title: "Delete your chore", aria: { label: "Delete your #{row[:name]} chore" } do %>
+        <%= icon(:trash) %>
+      <% end %>
+    <% end %>
+  <% else %>
     <%# 1. Add, or a check mark if it's already in your chores %>
     <% if row[:added] %>
       <span class="added-check" title="In your chores">
@@ -25,10 +46,17 @@
     <% end %>
 
     <% if parent %>
-      <%# 2. Edit a copy %>
-      <%= link_to icon(:edit), new_chore_path(from_name: row[:name], from_role: row[:role], from_frequency: row[:frequency]),
-            class: "icon-btn icon-btn--sm", title: "Edit a copy",
-            aria: { label: "Edit a copy of #{row[:name]} as your own chore" }, data: { turbo_frame: "_top" } %>
+      <%# 2. Edit: your own chore if it's already in your chores, otherwise a new copy %>
+      <% back = library_path(view) %>
+      <% if row[:added] %>
+        <%= link_to icon(:edit), edit_chore_path(row[:chore_id], return_to: back),
+              class: "icon-btn icon-btn--sm", title: "Edit your chore",
+              aria: { label: "Edit your #{row[:name]} chore" }, data: { turbo_frame: "_top" } %>
+      <% else %>
+        <%= link_to icon(:edit), new_chore_path(from_name: row[:name], from_role: row[:role], from_frequency: row[:frequency], return_to: back),
+              class: "icon-btn icon-btn--sm", title: "Edit a copy",
+              aria: { label: "Edit a copy of #{row[:name]} as your own chore" }, data: { turbo_frame: "_top" } %>
+      <% end %>
 
       <%# 3. Remove (only for chores already in your chores) %>
       <% if row[:added] %>
@@ -43,5 +71,6 @@
         <% end %>
       <% end %>
     <% end %>
+  <% end %>
   </div>
 </td>
