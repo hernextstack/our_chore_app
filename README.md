@@ -21,7 +21,7 @@ Chore apps often cost $5–10 a month. This one is free, and the code is yours t
 - **Start fresh** (parents only) unchecks a section for the next day, week or month, and keeps the history
 
 **Your family**
-- A **welcome screen** walks you through setup the first time: add yourself, then everyone else
+- A **welcome screen** walks you through setup the first time: add yourself and your family, then **pick your chores** from a library of about 130, grouped by category, including life skills like cooking and budgeting (or type your own)
 - Each person has a **name, role (parent or kid), color and avatar**
 - **Archive** someone to hide them but keep their history, or **delete** them for good
 
@@ -55,7 +55,7 @@ Open **http://localhost:3000** and the welcome screen will guide you from there.
 
 <img src="docs/screenshots/welcome.png" alt="The welcome screen" width="600">
 
-The app starts with a few example chores. To change them, edit `db/seeds.rb` before running `bin/setup`.
+The chore ideas offered during setup live in `config/chore_catalog.yml`. Edit that file to change them.
 
 > **Coming soon:** a one-command setup script so anyone can launch their own copy online, no coding needed.
 
@@ -67,7 +67,7 @@ The app starts with a few example chores. To change them, edit `db/seeds.rb` bef
 | The default theme | `DEFAULT_THEME` in `app/controllers/themes_controller.rb` |
 | Add a new theme | Copy a theme block in `chores.css`, then add its name to `THEMES` in `app/controllers/themes_controller.rb` |
 | The avatar choices | `AVATARS` in `app/models/user.rb` |
-| The starter chores | `db/seeds.rb` |
+| The chore ideas offered during setup | `config/chore_catalog.yml` |
 | Your time zone (for "today" and dates) | `config.time_zone` in `config/application.rb` |
 
 ## How it's built

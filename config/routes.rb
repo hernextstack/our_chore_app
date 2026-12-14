@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resources :chores, only: [:index, :update] do
     patch :reset, on: :collection
     get :all, on: :collection # /chores/all: every chore and who has done it
+    patch :day, on: :member   # set which day a weekly chore is due
   end
 
   get "dashboard", to: "dashboard#show", as: :dashboard
@@ -22,4 +23,6 @@ Rails.application.routes.draw do
   # First-time setup (shown when nobody has been added yet)
   get  "welcome", to: "welcome#start", as: :welcome
   post "welcome", to: "welcome#create"
+  get  "welcome/chores", to: "welcome#chores", as: :welcome_chores
+  post "welcome/chores", to: "welcome#create_chores"
 end

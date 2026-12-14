@@ -1,0 +1,193 @@
+# The chore library offered on the welcome screen ("Pick your chores").
+#
+# Layout:  schedule  ->  category  ->  chores
+#
+# Each chore:
+#   name:      what shows on the chore board
+#   for:       which list it goes on: parent, child, or both
+#   selected:  (optional) starts out selected for: parent, child, or both
+#
+# Edit freely: add chores, move them between categories, or change who
+# they're for. Categories show in the order written here.
+
+daily:
+  Bedroom:
+    - { name: Make bed,                     for: both,   selected: both }
+    - { name: Put away clothes,             for: both }
+    - { name: Tidy bedroom,                 for: child,  selected: child }
+  Kitchen:
+    - { name: Wash dishes,                  for: parent, selected: parent }
+    - { name: Load the dishwasher,          for: both }
+    - { name: Unload the dishwasher,        for: both }
+    - { name: Wipe counters,                for: parent, selected: parent }
+  Dining:
+    - { name: Set the table,                for: child,  selected: child }
+    - { name: Clear the table,              for: child }
+    - { name: Wipe the table,               for: child }
+  Bathroom:
+    - { name: Wipe the sink,                for: child }
+    - { name: Hang up towels,               for: child }
+    - { name: Put away toiletries,          for: child }
+  Laundry:
+    - { name: Do a load of laundry,         for: parent, selected: parent }
+    - { name: Put dirty clothes in the hamper, for: child, selected: child }
+    - { name: Fold laundry,                 for: both }
+    - { name: Put away laundry,             for: child }
+  Pets:
+    - { name: Feed the pets,                for: both }
+    - { name: Refill water bowls,           for: child }
+    - { name: Walk the dog,                 for: both }
+    - { name: Scoop the litter box,         for: both }
+  Floors:
+    - { name: Sweep the kitchen,            for: parent }
+    - { name: Vacuum high-traffic areas,    for: parent }
+  Trash:
+    - { name: Empty trash when full,        for: both }
+    - { name: Pick up litter outside,       for: child }
+  Personal care:
+    - { name: Brush teeth,                  for: child,  selected: child }
+    - { name: Shower,                       for: child }
+    - { name: Brush hair,                   for: child }
+  School:
+    - { name: Complete homework,            for: child }
+    - { name: Pack backpack,                for: child }
+    - { name: Pack lunch,                   for: both }
+  Organization:
+    - { name: Tidy common areas,            for: parent, selected: parent }
+    - { name: Put away shoes,               for: child }
+    - { name: Pick up toys,                 for: child }
+  Plants:
+    - { name: Water plants as needed,       for: both }
+  Cooking:
+    - { name: Cook dinner,                  for: parent, selected: parent }
+    - { name: Help cook dinner,             for: child }
+  Personal development:
+    - { name: Read for 20 minutes,          for: child }
+    - { name: Practice an instrument,       for: child }
+    - { name: Exercise,                     for: both }
+  Self-care:
+    - { name: Take vitamins,                for: parent }
+    - { name: Drink 8 glasses of water,     for: parent }
+    - { name: Take 5 minutes to breathe,    for: parent }
+  Kindness:
+    - { name: Help a sibling,               for: child }
+    - { name: Say something kind to someone, for: child }
+
+weekly:
+  Bedroom:
+    - { name: Change bed sheets,            for: parent, selected: parent }
+    - { name: Change own bed sheets,        for: child }
+    - { name: Dust bedroom furniture,       for: child }
+    - { name: Vacuum bedroom,               for: child,  selected: child }
+  Bathroom:
+    - { name: Clean bathrooms,              for: parent, selected: parent }
+    - { name: Clean the toilet,             for: parent }
+    - { name: Scrub the shower,             for: parent }
+    - { name: Clean the bathtub,            for: parent }
+    - { name: Clean mirrors,                for: both }
+    - { name: Clean the bathroom,           for: child,  selected: child }
+  Kitchen:
+    - { name: Clean the microwave,          for: parent }
+    - { name: Clean the stovetop,           for: parent }
+    - { name: Wipe down appliances,         for: parent }
+  Floors:
+    - { name: Vacuum carpets,               for: parent, selected: parent }
+    - { name: Mop floors,                   for: parent, selected: parent }
+    - { name: Vacuum the stairs,            for: child }
+  Laundry:
+    - { name: Wash clothes,                 for: parent }
+    - { name: Wash towels,                  for: parent }
+    - { name: Wash bedding,                 for: parent }
+    - { name: Fold and put away laundry,    for: child,  selected: child }
+  Living room:
+    - { name: Dust furniture,               for: both,   selected: child }
+    - { name: Clean the coffee table,       for: child }
+    - { name: Vacuum the couch,             for: child }
+  Trash:
+    - { name: Take bins to the curb,        for: parent, selected: parent }
+    - { name: Bring bins back,              for: child }
+    - { name: Empty recycling,              for: child,  selected: child }
+  Pets:
+    - { name: Wash pet bowls,               for: child }
+    - { name: Brush the pets,               for: child }
+    - { name: Clean pet bedding,            for: parent }
+  Outdoors:
+    - { name: Mow the lawn,                 for: parent }
+    - { name: Sweep the porch,              for: child }
+    - { name: Pick up dog waste,            for: child }
+    - { name: Pull weeds,                   for: child }
+  Organization:
+    - { name: Clean out backpack,           for: child }
+    - { name: Organize desk,                for: child }
+    - { name: Tidy closets,                 for: parent }
+  Food:
+    - { name: Plan meals,                   for: parent }
+    - { name: Grocery shopping,             for: parent, selected: parent }
+    - { name: Check for expired food,       for: parent }
+    - { name: Help put away groceries,      for: child }
+  Car:
+    - { name: Remove trash from the car,    for: child }
+    - { name: Tidy the car,                 for: parent }
+  Life skills:
+    - { name: Make the grocery list,        for: child }
+    - { name: Cook a simple meal,           for: child }
+    - { name: Count and save allowance,     for: child }
+  Kindness & community:
+    - { name: Call or write to a relative,  for: child }
+    - { name: Help a neighbor,              for: both }
+
+monthly:
+  Kitchen:
+    - { name: Deep-clean the fridge,        for: parent, selected: parent }
+    - { name: Clean the oven,               for: parent }
+    - { name: Clean the dishwasher filter,  for: parent }
+    - { name: Organize the pantry,          for: parent, selected: parent }
+  Bathroom:
+    - { name: Wash the shower curtain,      for: parent }
+    - { name: Deep-clean the grout,         for: parent }
+    - { name: Clean the drains,             for: parent }
+  Bedroom:
+    - { name: Vacuum under the bed,         for: child }
+    - { name: Organize drawers,             for: child }
+    - { name: Declutter the closet,         for: both,   selected: child }
+  Living room:
+    - { name: Clean under furniture,        for: parent }
+    - { name: Vacuum upholstery,            for: parent }
+    - { name: Wash sofa covers,             for: parent }
+  Dusting:
+    - { name: Dust ceiling fans,            for: parent }
+    - { name: Dust vents,                   for: parent }
+    - { name: Wipe baseboards,              for: both,   selected: both }
+    - { name: Dust light fixtures,          for: parent }
+  Windows:
+    - { name: Clean inside windows,         for: parent }
+    - { name: Wipe windowsills,             for: child }
+  Laundry:
+    - { name: Clean the washing machine,    for: parent }
+    - { name: Wash blankets,                for: parent }
+  Organization:
+    - { name: Donate unused items,          for: both }
+    - { name: Sort toys and books,          for: child,  selected: child }
+  Pets:
+    - { name: Deep-clean pet areas,         for: parent }
+    - { name: Check pet supplies,           for: parent }
+  Outdoors:
+    - { name: Clean patio furniture,        for: parent }
+    - { name: Tidy the garage,              for: parent }
+  Car:
+    - { name: Wash the car,                 for: both }
+    - { name: Vacuum the car,               for: child }
+    - { name: Check tire pressure,          for: parent }
+  Home maintenance:
+    - { name: Check the HVAC filter,        for: parent }
+    - { name: Test smoke alarms,            for: parent }
+    - { name: Clean the trash cans,         for: parent }
+  Money:
+    - { name: Review the budget,            for: parent }
+    - { name: Set a savings goal,           for: child }
+  Life skills:
+    - { name: Plan and cook a family dinner, for: child }
+    - { name: Help make an appointment,     for: child }
+  Kindness & community:
+    - { name: Volunteer,                    for: both }
+    - { name: Donate outgrown clothes,      for: child }

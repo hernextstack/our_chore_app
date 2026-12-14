@@ -1,10 +1,13 @@
-# First-time setup, shown when the app has nobody in it yet. One screen:
-#   - "You": name, color, avatar (you're automatically a Parent)
-#   - "Your family": "+ Add a kid" / "+ Add a parent" add as many people
-#     as you like, each with a name, color and avatar
-#   - "Finish setup" saves everyone at once
+# First-time setup, shown when the app has nobody in it yet.
+#   Screen 1, the family:
+#     1. "You": name, color, avatar (you're automatically a Parent)
+#     2. "Your family": "+ Add a kid" / "+ Add a parent" cards
+#   Screen 2, chores:
+#     3. "Pick your chores": ideas from config/chore_catalog.yml, by
+#        schedule and list, plus "Add your own"
 class WelcomeController < ApplicationController
-  before_action :only_before_setup
+  before_action :only_before_setup, only: [:start, :create]
+  before_action :only_before_chores, only: [:chores, :create_chores]
 
   def start
     @user = User.new(role: "parent", color: User::COLORS.first)
@@ -19,12 +22,50 @@ class WelcomeController < ApplicationController
 
     if save_everyone
       session[:user_id] = @user.id # you're "Who's here" from now on
-      count = @members.size
-      redirect_to root_path, notice: "You're all set#{count.positive? ? " with #{count + 1} people" : ""}! " \
-                                     "Tap a chore when it's done."
+      if Chore.exists?
+        redirect_to root_path, notice: "You're all set! Tap a chore when it's done."
+      else
+        redirect_to welcome_chores_path
+      end
     else
       render :start, status: :unprocessable_entity
     end
+  end
+
+  # Step 3: pick chores.
+  def chores
+    @sections = ChoreCatalog.sections
+  end
+
+  def create_chores
+    picks = Array(params[:chores]).filter_map do |value|
+      # "schedule|list|category|name"
+      frequency, role, category, name = value.to_s.split("|", 4)
+      name = name.to_s.squish
+      next unless Chore::FREQUENCIES.key?(frequency) && Chore::LISTS.key?(role)
+      next if name.blank? || name.length > 60
+      day = params.dig(:weekdays, value).presence&.to_i if frequency == "weekly"
+      [frequency, role, name, (day if Chore::WEEKDAYS.key?(day)), category.to_s.squish.first(40).presence]
+    end.uniq { |frequency, role, name, _, _| [frequency, role, name.downcase] }
+
+    if picks.empty?
+      @sections = ChoreCatalog.sections
+      @error = "Pick at least one chore to get started. You can change them later."
+      return render :chores, status: :unprocessable_entity
+    end
+
+    Chore.transaction do
+      picks.group_by { |frequency, role, _| [frequency, role] }.each_value do |rows|
+        rows.each_with_index do |(frequency, role, name, weekday, category), i|
+          Chore.find_or_create_by!(frequency: frequency, role: role, name: name) do |chore|
+            chore.display_order = i + 1
+            chore.weekday = weekday
+            chore.category = category
+          end
+        end
+      end
+    end
+    redirect_to root_path, notice: "You're all set with #{picks.size} chores! Tap a chore when it's done."
   end
 
   private
@@ -63,8 +104,13 @@ class WelcomeController < ApplicationController
     end
   end
 
-  # This screen is only for a brand-new app with nobody in it.
+  # The family screen is only for a brand-new app with nobody in it.
   def only_before_setup
     redirect_to root_path if User.active.exists?
+  end
+
+  # The chores screen is for a parent, before any chores exist.
+  def only_before_chores
+    redirect_to root_path unless current_user&.parent? && !Chore.exists?
   end
 end

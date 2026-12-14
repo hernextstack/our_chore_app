@@ -1,5 +1,5 @@
 <div class="welcome">
-  <p class="eyebrow">Welcome</p>
+  <p class="eyebrow">Welcome &middot; Step 1 of 2</p>
   <h1>Let's set up your family</h1>
   <p class="lede">
     Start with you, then add everyone who shares the chores.
@@ -38,7 +38,7 @@
     </section>
 
     <div class="form-actions welcome-finish">
-      <button type="submit" class="btn-primary">Finish setup</button>
+      <button type="submit" class="btn-primary"><%= Chore.exists? ? "Finish setup" : "Next: pick your chores \u2192" %></button>
     </div>
 
     <%# Blank cards that the "+ Add" buttons copy %>

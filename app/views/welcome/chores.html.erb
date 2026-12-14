@@ -1,0 +1,138 @@
+<div class="welcome welcome--wide">
+  <p class="eyebrow">Welcome &middot; Step 2 of 2</p>
+  <h1>Pick your chores</h1>
+  <p class="lede">
+    We've picked the most common ones to get you started. Tap a chore to add or remove it,
+    or type your own at the bottom of any list.
+  </p>
+
+  <%= form_with url: welcome_chores_path, class: "chore-picker", data: { chore_picker: true } do %>
+    <% if @error %>
+      <div class="form-errors" role="alert"><p><%= @error %></p></div>
+    <% end %>
+
+    <% @sections.each do |frequency, lists| %>
+      <section class="pick-section" aria-labelledby="pick-<%= frequency %>">
+        <h2 id="pick-<%= frequency %>"><%= frequency.capitalize %> chores</h2>
+        <div class="pick-lists">
+          <% lists.each do |role, groups| %>
+            <fieldset class="pick-list tone--<%= list_color(role) %>" data-pick-list
+                      data-frequency="<%= frequency %>" data-role="<%= role %>">
+              <legend><%= Chore::LISTS[role] %></legend>
+              <% groups.each do |group| %>
+              <h3 class="pick-category"><%= group[:category] %></h3>
+              <div class="pick-chips">
+                <% group[:items].each do |idea| %>
+                  <% value = [frequency, role, group[:category], idea[:name]].join("|") %>
+                  <span class="pick-item">
+                    <label class="pick-chip">
+                      <input type="checkbox" class="visually-hidden" name="chores[]"
+                             value="<%= value %>" <%= "checked" if idea[:checked] %>>
+                      <span class="pick-check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                      </span>
+                      <%= idea[:name] %>
+                    </label>
+                    <% if frequency == "weekly" %>
+                      <select class="pick-day" name="weekdays[<%= value %>]" aria-label="Day for <%= idea[:name] %>">
+                        <option value="">Any day</option>
+                        <% Chore::WEEKDAYS.each do |number, name| %>
+                          <option value="<%= number %>"><%= name.first(3) %></option>
+                        <% end %>
+                      </select>
+                    <% end %>
+                  </span>
+                <% end %>
+              </div>
+              <% end %>
+              <h3 class="pick-category" data-own-heading hidden>Your own</h3>
+              <div class="pick-chips" data-own-chips></div>
+              <div class="pick-own">
+                <label class="visually-hidden" for="own-<%= frequency %>-<%= role %>">
+                  Add your own <%= frequency %> chore to the <%= Chore::LISTS[role] %>
+                </label>
+                <input class="input" type="text" id="own-<%= frequency %>-<%= role %>" maxlength="60"
+                       placeholder="Add your own…" autocomplete="off" data-own-input>
+                <button type="button" class="btn-reset" data-own-add>Add</button>
+              </div>
+            </fieldset>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <div class="pick-footer">
+      <p class="pick-count" aria-live="polite"><strong data-count>0</strong> chores selected</p>
+      <button type="submit" class="btn-primary">Finish setup</button>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  // Running count of selected chores, and "Add your own".
+  (() => {
+    const form = document.querySelector("[data-chore-picker]");
+    if (!form) return;
+    const countEl = form.querySelector("[data-count]");
+    const recount = () => {
+      countEl.textContent = form.querySelectorAll('input[name="chores[]"]:checked').length;
+    };
+
+    const addOwn = (list) => {
+      const input = list.querySelector("[data-own-input]");
+      const name = input.value.trim().replace(/\s+/g, " ");
+      if (!name) return;
+      // value = "schedule|list|category|name"; your own chores have no category
+      const value = [list.dataset.frequency, list.dataset.role, "", name].join("|");
+      const nameOf = (box) => box.value.split("|").slice(3).join("|").toLowerCase();
+      const existing = [...list.querySelectorAll('input[name="chores[]"]')]
+        .find((box) => nameOf(box) === name.toLowerCase());
+      if (existing) {
+        existing.checked = true;
+      } else {
+        // Build the chip with textContent/value so typed text is never treated as HTML.
+        const item = document.createElement("span");
+        item.className = "pick-item";
+        const label = document.createElement("label");
+        label.className = "pick-chip";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.className = "visually-hidden";
+        box.name = "chores[]";
+        box.value = value;
+        box.checked = true;
+        const check = list.querySelector(".pick-check").cloneNode(true);
+        label.append(box, check, document.createTextNode(name));
+        item.append(label);
+        // Weekly chores get a day menu, copied from one already on the page.
+        const daySelect = list.querySelector(".pick-day");
+        if (daySelect) {
+          const select = daySelect.cloneNode(true);
+          select.name = `weekdays[${value}]`;
+          select.value = "";
+          select.setAttribute("aria-label", `Day for ${name}`);
+          item.append(select);
+        }
+        list.querySelector("[data-own-chips]").append(item);
+        list.querySelector("[data-own-heading]").hidden = false;
+      }
+      input.value = "";
+      input.focus();
+      recount();
+    };
+
+    form.addEventListener("change", recount);
+    form.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-own-add]");
+      if (button) addOwn(button.closest("[data-pick-list]"));
+    });
+    form.addEventListener("keydown", (event) => {
+      // Enter in "Add your own" adds the chore instead of submitting the form.
+      if (event.key === "Enter" && event.target.matches("[data-own-input]")) {
+        event.preventDefault();
+        addOwn(event.target.closest("[data-pick-list]"));
+      }
+    });
+    recount();
+  })();
+</script>

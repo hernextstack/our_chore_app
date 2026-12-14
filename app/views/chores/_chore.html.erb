@@ -4,9 +4,10 @@
   can_tap = locked.blank? && (!done || current_user&.can_undo?(chore))
   tone = done ? " tone--#{chore.completed_by.color}" : ""
   last = @last_done[chore.id]
+  due = chore.due_today? && !done
 %>
 <%= button_to chore_path(chore, done: !done), method: :patch,
-      class: "chore#{" is-done" if done}#{tone}",
+      class: "chore#{" is-done" if done}#{" is-due" if due}#{tone}",
       disabled: !can_tap,
       title: (done && !can_tap && locked.blank? ? "Only #{chore.completed_by.name} or a parent can undo this" : nil),
       aria: { pressed: done } do %>
@@ -16,9 +17,12 @@
   <span class="chore-text">
     <span class="chore-name"><%= chore.name.upcase_first %></span>
     <% if done %>
-      <span class="chore-by">Done by <%= chore.completed_by.name %></span>
+      <span class="chore-by">Done by <%= chore.completed_by.name %> on <%= short_date(chore.current_completion.completed_at) %></span>
     <% elsif last %>
       <span class="chore-last">Last done by <%= last.user.name %> on <%= short_date(last.completed_at) %></span>
     <% end %>
   </span>
+  <% if chore.day_name %>
+    <span class="chore-day<%= " is-today" if due %>"><%= due ? "Due today" : "#{chore.day_name}s" %></span>
+  <% end %>
 <% end %>

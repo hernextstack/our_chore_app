@@ -21,10 +21,30 @@
           <div class="all-top">
             <h3 class="all-name"><%= chore.name.upcase_first %></h3>
             <span class="badge tone--<%= list_color(chore.role) %>"><%= Chore::LISTS[chore.role] %></span>
+            <% if chore.category %>
+              <span class="badge badge--plain"><%= chore.category %></span>
+            <% end %>
             <% if chore.done? %>
               <span class="badge badge--done tone--<%= chore.completed_by.color %>">Done now</span>
             <% end %>
           </div>
+
+          <% if chore.frequency == "weekly" %>
+            <% if current_user&.parent? %>
+              <%= form_with url: day_chore_path(chore), method: :patch, class: "day-form" do %>
+                <label for="day-<%= chore.id %>">Day</label>
+                <select id="day-<%= chore.id %>" name="weekday" class="day-select" onchange="this.form.requestSubmit()">
+                  <option value="" <%= "selected" if chore.weekday.nil? %>>Any day</option>
+                  <% Chore::WEEKDAYS.each do |number, name| %>
+                    <option value="<%= number %>" <%= "selected" if chore.weekday == number %>><%= name %></option>
+                  <% end %>
+                </select>
+                <noscript><button class="btn-reset">Save</button></noscript>
+              <% end %>
+            <% else %>
+              <p class="day-text">Day: <strong><%= chore.day_name || "Any day" %></strong></p>
+            <% end %>
+          <% end %>
 
           <% if history.empty? %>
             <p class="all-none">Nobody has done this yet.</p>

@@ -12,6 +12,10 @@ class Chore < ApplicationRecord
     "child"  => "Kid list"
   }.freeze
 
+  # Days a weekly chore can be due on: 0 = Sunday ... 6 = Saturday.
+  # A weekly chore with no day can be done any day that week.
+  WEEKDAYS = Date::DAYNAMES.each_with_index.to_h { |name, i| [i, name] }.freeze
+
   # Every time this chore has ever been done (kept forever).
   has_many :completions, class_name: "ChoreCompletion", dependent: :delete_all
   has_many :completers, through: :completions, source: :user
@@ -22,6 +26,11 @@ class Chore < ApplicationRecord
   validates :name, presence: true
   validates :frequency, inclusion: { in: FREQUENCIES.keys }
   validates :role, inclusion: { in: LISTS.keys }
+  validates :weekday, inclusion: { in: WEEKDAYS.keys }, allow_nil: true
+  validates :category, length: { maximum: 40 }
+
+  # Only weekly chores have a day.
+  before_validation { self.weekday = nil unless frequency == "weekly" }
 
   default_scope { order(:display_order, :id) }
 
@@ -32,6 +41,15 @@ class Chore < ApplicationRecord
 
   def done?
     current_completion_id.present?
+  end
+
+  # "Saturday", or nil for any day.
+  def day_name
+    WEEKDAYS[weekday] if weekday
+  end
+
+  def due_today?
+    frequency == "weekly" && weekday == Date.current.wday
   end
 
   def completed_by

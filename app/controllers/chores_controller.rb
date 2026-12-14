@@ -1,6 +1,8 @@
 class ChoresController < ApplicationController
   # Brand-new app with nobody in it? Start with the welcome flow.
   before_action -> { redirect_to welcome_path unless User.active.exists? }, only: :index
+  # Family is set up but no chores yet? A parent finishes setup by picking chores.
+  before_action -> { redirect_to welcome_chores_path if current_user&.parent? && !Chore.exists? }, only: :index
 
   def index
     load_board
@@ -28,6 +30,16 @@ class ChoresController < ApplicationController
     end
 
     refresh_board
+  end
+
+  # Set which day a weekly chore is due (parents only), from the All chores page.
+  def day
+    chore = Chore.find(params[:id])
+    if current_user&.parent? && chore.frequency == "weekly"
+      day = params[:weekday].presence&.to_i
+      chore.update(weekday: day) if day.nil? || Chore::WEEKDAYS.key?(day)
+    end
+    redirect_back fallback_location: all_chores_path, status: :see_other
   end
 
   # "Start fresh" unchecks every chore in one section (history is kept).
@@ -73,7 +85,9 @@ class ChoresController < ApplicationController
     chores = Chore.includes(current_completion: :user).to_a
     @board = Chore::FREQUENCIES.keys.index_with do |frequency|
       visible_lists.index_with do |role|
-        chores.select { |chore| chore.frequency == frequency && chore.role == role }
+        list = chores.select { |chore| chore.frequency == frequency && chore.role == role }
+        # Weekly chores go in day order (Sunday first), "any day" chores last.
+        frequency == "weekly" ? list.sort_by.with_index { |chore, i| [chore.weekday || 7, i] } : list
       end
     end
     @last_done = ChoreCompletion

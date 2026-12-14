@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_14_020000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_14_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -34,6 +34,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_020000) do
     t.integer "display_order"
     t.string "role", default: "child", null: false
     t.bigint "current_completion_id"
+    t.integer "weekday"
+    t.string "category"
     t.index ["current_completion_id"], name: "index_chores_on_current_completion_id"
   end
 
